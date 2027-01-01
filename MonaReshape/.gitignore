@@ -20,10 +20,9 @@
 /*BITS*/
 /playwright-*/
 
-# Only audited recovery resources are versioned.
+# Generated programs and packages stay local.
 /tools/recovery/*
-!/tools/recovery/manifest.json
-!/tools/recovery/runtime.zip
+/mona/reshape/release.json
 /tools/.rust-*/
 
 /tools/portable/

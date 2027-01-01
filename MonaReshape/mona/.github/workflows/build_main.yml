@@ -1,0 +1,78 @@
+# Build & Deploy main site to GitHub Pages
+# Repo is private; requires GitHub Pro/Team/Enterprise for Pages.
+# Original workflow deployed via SSH to upstream author's server (not applicable here).
+
+name: Build main site
+
+on:
+  push:
+    branches: [ main ]
+#  pull_request:
+#    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+
+#    runs-on: ubuntu-18.04
+    runs-on: ubuntu-latest
+
+#     strategy:
+#       matrix:
+#         node-version: [12.x, 14.x, 16.x]
+        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+    - name: Use Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: 18
+#        cache: 'npm'
+    - name: Setup Rust
+      uses: actions-rust-lang/setup-rust-toolchain@v1
+      with:
+        target: wasm32-unknown-unknown
+        # toolchain: nightly-2024-10-8
+    - name: Setup wasm-pack
+      run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+    - name: Build wasm dependency
+      run: npm run build:wasm
+    - name: Generate meta
+      run: npm run gen_meta
+
+    - name: Install node packages
+      run: npm install --no-audit --no-fund
+    - name: Build
+      env:
+        PublicPath: /genshin_artifact_private/
+      run: npm run build:3
+
+    - name: Setup Pages
+      uses: actions/configure-pages@v5
+    - name: Upload Pages artifact
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: ./dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4

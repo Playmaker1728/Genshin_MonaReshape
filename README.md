@@ -2,7 +2,7 @@
 
 想比较一件圣遗物的六种重塑组合，可以直接打开 [单件计算器](ReshapeStrategy/reshape.html)。要给整个仓库排序，可以用启圣；需要按角色、武器和队伍预设重新配装，请用莫娜重塑。
 
-**普通 Git Clone 即可取得全部重塑源码。** 莫娜位于 `MonaReshape/mona/`，无需递归拉取子模块。桌面版首次启动前还需解压随仓库提供的运行资源并编译。
+**普通 Git Clone 即可取得全部重塑源码。** 莫娜位于 `MonaReshape/mona/`，无需递归拉取子模块。桌面版首次启动需从源码编译。Git 不附带运行包、搜索程序或扫描工具。
 
 ## 最低运行条件与移植
 
@@ -10,30 +10,33 @@
 | --- | --- | --- |
 | [单件计算器](ReshapeStrategy/README.md) | 支持现代 JavaScript 的浏览器，允许执行本地脚本 | 双击 `ReshapeStrategy/reshape.html` |
 | [启圣仓库](ReshapeLab/README.md) | Node.js、浏览器、可写目录及本机回环网络 | Windows 双击 `ReshapeLab/启动.cmd`，或运行 `node ReshapeLab/src/server.js` |
-| [莫娜重塑](MonaReshape/README.md) | Windows x64、Node.js、.NET Framework 4.8、Edge WebView2 Runtime，端口 127.0.0.1:18713 可用 | 完成下方步骤后双击 `MonaReshape/启动.cmd` |
+| [莫娜重塑](MonaReshape/README.md) | Windows x64、Node.js、.NET Framework 4.8、Edge WebView2 Runtime，端口 127.0.0.1:18713 可用 | 构建后双击输出目录中的 `MonaReshape.exe` |
 
 建议按已验证的环境安装 Git 2.50.1、Python 3.12.0 和 Node.js 24.22.1。Python 仅用于资源恢复和构建工具。Node 需支持内置 SQLite（莫娜）和 Worker 线程。版本号是复现基准，更早版本、最低 Windows 发行版及 CPU、内存下限尚未逐档测定。大仓库全枚举会增加时间和内存开销。请选用有写入权限的本地目录。
 
-## 从源码启动桌面版
+## 从源码构建桌面版
 
-在 PowerShell 中将下方地址替换为仓库的 Clone 地址。已有副本可直接从项目根目录执行第三行起的命令。
+按 [构建指南](MonaReshape/BUILD.md) 安装 Rustup、MinGW-w64 等工具。在仓库根目录执行下列命令。首次构建需要联网，默认编译 WASM、Vue 前端、搜索程序和 C# 宿主，无需旧 EXE、恢复包或 Electron。
 
 ```powershell
-git clone "<仓库地址>" Reshape
-Set-Location Reshape
-python -B MonaReshape/tools/recover.py
-powershell.exe -NoProfile -File MonaReshape/scripts/build.ps1
-python -B MonaReshape/tools/recover.py --check
-& ".\MonaReshape\启动.cmd"
+python -B MonaReshape/scripts/build-source.py --check-env
+python -B MonaReshape/scripts/build-source.py
 ```
 
-请将 Git、Python 和 Node.js 加入 PATH。编译器应位于 `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`。常规构建不需要 npm install、Rust 或在线拉取依赖。部分原版图片显示需要联网。缺少运行资源或校验失败时参见 [恢复与上游同步](MonaReshape/tools/README.md)。
+打开日志中 Desktop 指向的 MonaReshape.exe。每次构建都会在 MonaReshape/build 下生成独立目录，程序使用该目录内的 data/。不要只复制桌面 EXE。原生 Tauri 是单独的上游开发目标。
+
+## 可选交付
+
+- 需要离线恢复时追加 `--recovery`，或在已有输出目录中运行 `python -B tools/recover.py --pack`。
+- 需要 Electron 单文件版时追加 `--portable`，额外获取 Electron 和图标。两项可以组合。详见 [构建与校验](MonaReshape/BUILD.md)。
+
+前三个历史提交仅保留开发快照。旧文档中的随仓恢复包已从历史移除，构建请使用当前 main。
 
 ## 首次使用与迁移
 
 首次使用从空账号开始。导入自己的圣遗物，在莫娜中保存计算预设，再进入重塑计算选择目标、保底和评价方式。两个仓库工具分别管理数据，互不自动同步。
 
-迁移前关闭程序和本地服务，分别备份 `MonaReshape/data/`（含桌面浏览器资料）及 `ReshapeLab/data/`。在新目录还原数据后再启动，已有存档请先另存，避免覆盖。缓存可以重建。单件计算器仅需复制 HTML。不要提交账号、导出文件或浏览器资料。
+迁移前关闭程序和本地服务，分别备份正在使用的桌面构建输出目录下的 `data/`（含桌面浏览器资料）及 `ReshapeLab/data/`。在新目录还原数据后再启动，已有存档请先另存，避免覆盖。缓存可以重建。单件计算器仅需复制 HTML。不要提交账号、导出文件或浏览器资料。
 
 ## 许可与来源
 

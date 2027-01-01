@@ -1,0 +1,24 @@
+{
+  "release": {
+    "revision": "reshape-session-1",
+    "source": "7.3.1",
+    "sourceCommit": "d3c45da072646e468e5c6e864dc33e6ea8110585",
+    "runtime": "7.3.1"
+  },
+  "webview": "1.0.2903.40",
+  "tools": {
+    "tools/node_modules/echarts/dist/echarts.min.js": "a1911a5e05aac4b9abd7657308af5e18eb87222dd73d9fcab095d7163b72bd90",
+    "tools/node_modules/echarts/LICENSE": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a",
+    "tools/node_modules/echarts/licenses/LICENSE-d3": "e1211892da0b0e0585b7aebe8f98c1274fba15bafe47fa1f4ee8a7a502c06304",
+    "tools/node_modules/echarts/NOTICE": "6f1cbee8d12b1235e8f12b02f7f4cd0d5d9aa0f76b0894dfcedd14e19b85baf1",
+    "tools/node_modules/vue/dist/vue.global.prod.js": "a58083377d6cbef2215b617d170920dd02f25fa15f61f91c33290b5f2b624f3d",
+    "tools/node_modules/vue/LICENSE": "1bb85cc9b13b81ef41c81c51866172fc345e0503c86726a6755b796590b70175",
+    "tools/node_modules/vue-echarts/dist/index.umd.min.js": "19d95d7a8b3db6f35c4725f0b1d1479ad1f62fc5d1cc518e816dd3b995509974",
+    "tools/node_modules/vue-echarts/LICENSE": "6f7fc0224dab3e18a5291d781f748d96de55b99565e6d3bb9fb4933d6dbc7a3d",
+    "tools/node_modules/vue-router/dist/vue-router.global.prod.js": "c86a0a69375ceb1e473e4e50f3d55e6ee8162f082dcab36313f232c80bc6d577",
+    "tools/node_modules/vue-router/LICENSE": "9c0015250f592a09d7787efc07152afcf661fff6bda2554359f6d00987828c02",
+    "tools/webview/Microsoft.Web.WebView2.Core.dll": "88a3b62f45225a811cdb85df6dfd95c2bff9a0e43e3b04f813b125eaca56cc9f",
+    "tools/webview/Microsoft.Web.WebView2.WinForms.dll": "29fc954c3fde1749817d158f3dd5ebe9efd3b3ce9708d86092fb1e9f023a1cb0",
+    "tools/webview/WebView2Loader.dll": "462b36fd1be6ca9f7563466a89e57c41ef4a4def3e0a84fa885d203aea4a3aaf"
+  }
+}

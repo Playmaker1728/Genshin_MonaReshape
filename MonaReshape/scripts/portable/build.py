@@ -41,7 +41,7 @@ def pack(target):
     files = dict(dependencies(VENDOR))
     for name in ('main.js', 'worker.js', 'package.json'):
         files[APP + name] = HERE / name
-    manifest = json.loads((ROOT / 'tools/recovery/manifest.json').read_text('utf8'))
+    manifest = json.loads((ROOT / 'tools/recovery/build-manifest.json').read_text('utf8'))
     for key, sha in manifest['assets'].items():
         if not key.startswith('dist/') or '-legacy.' in key:
             continue
@@ -83,7 +83,7 @@ def build():
     OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=OUT) as tmp:
         work = Path(tmp)
-        payload = work / 'runtime.zip'
+        payload = work / 'payload.zip'
         pack(payload)
         code = (HERE / 'Launcher.cs').read_text('utf8').replace('PAYLOAD_HASH', digest(payload))
         (work / 'Launcher.cs').write_text(code, 'utf-8-sig')
@@ -91,7 +91,7 @@ def build():
         name = 'MonaReshape.exe'
         subprocess.run([compiler, '/nologo', '/target:winexe', '/platform:x64', '/optimize+',
                         '/r:System.IO.Compression.dll', '/r:System.IO.Compression.FileSystem.dll',
-                        '/win32icon:'+str(ROOT/'dist/favicon.ico'), '/resource:runtime.zip,payload',
+                        '/win32icon:'+str(ROOT/'dist/favicon.ico'), '/resource:payload.zip,payload',
                         '/out:'+name, 'Launcher.cs'], cwd=work, check=True)
         (work / name).replace(OUT / name)
         print(OUT / name, digest(OUT / name))

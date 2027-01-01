@@ -1,3 +1,4 @@
+const pagesByName=require('../../mona/reshape/release.json').pages
 const fs = require('node:fs')
 process.chdir(require('node:path').join(__dirname, '../..'))
 const vendor = ['vue/dist/vue.global.prod.js','vue-router/dist/vue-router.global.prod.js',
@@ -14,9 +15,9 @@ const anchor = '\nawait load();'
 if(bundle.split(anchor).length !== 2) throw Error('Unexpected bootstrap')
 const pages = {
   'index.html': shell.replace('<head>',()=>'<head><script>'+offline+'</script>'),
-  'js/app.45524e31.js': bundle.replace(anchor,()=>first+'\nawait firstRun();'+anchor),
-  'js/character-presets-page.af265633.js': presetPage,
-  'js/artifact-plan-page.23795a16.js': plan
+  [pagesByName.app]: bundle.replace(anchor,()=>first+'\nawait firstRun();'+anchor),
+  [pagesByName.presets]: presetPage,
+  [pagesByName.plan]: plan
 }
 vendor.forEach((file,i)=>pages['local/'+i+'.js']=fs.readFileSync('tools/node_modules/'+file,'utf8'))
 process.stdout.write(JSON.stringify(pages))

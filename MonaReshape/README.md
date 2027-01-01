@@ -2,12 +2,18 @@
 
 [最低运行条件与编译](../README.md) · [资源恢复与上游同步](tools/README.md)
 
-## Windows x64 便携发行
+## 默认桌面版
+
+在仓库根目录运行 `python -B MonaReshape/scripts/build-source.py`，打开日志所示的桌面程序。离线恢复与便携版均为可选项，详见 [构建指南](BUILD.md)。
+
+## Windows x64 便携发行（可选）
+
+从干净仓库开始请优先使用 [完整源码构建](BUILD.md)。以下手动命令仅适用于已完成桌面构建的输出目录或已恢复同版资源的副本。先从本目录运行 `python -B scripts/portable/prepare.py` 在线准备组件，再运行构建脚本。
 
 在 MonaReshape 目录执行 `python scripts/portable/build.py`。从项目根目录执行 `python MonaReshape/scripts/portable/build.py`。输出 [build/portable/MonaReshape.exe](build/portable/)，构建成功后替换上次构建输出，正式便携目录单独部署。开发入口仍为本目录的 MonaReshape.exe。
 
-- 构建机使用 Python 3.12、Node 24 和系统 .NET Framework 4.8 x64 C# 编译器。先按[恢复说明](tools/README.md)还原 dist 和四个生产脚本。另备 tools/portable，缺失时用 `python scripts/portable/build.py --import-runtime "已解包发行版的Runtime目录"` 从可信的同版离线副本导入。导入只接受 [vendor.json](scripts/portable/vendor.json) 逐文件 SHA-256 匹配的 810 个依赖。Git 单独检出不含这批二进制依赖，需另存一份 EXE 或依赖目录。
-- [build.py](scripts/portable/build.py) 按恢复清单校验资源，[pages.cjs](scripts/portable/pages.cjs) 调用当前 integrate.js 生成页面，加入首次建号和离线图片映射。自动搜索携带目标函数、反应公式、转换表和 skyline.exe。仅向包内写入空编号表，忽略开发账号、快照、缓存及 Rust 工具链。升级前核对页面插入位置、计算依赖、许可与锁定摘要。
+- 构建机使用 Python 3.12、Node 24 和系统 .NET Framework 4.8 x64 C# 编译器。先按[恢复说明](tools/README.md)还原 dist 和四个生产脚本。也可在已有同版离线发行包时用 `python scripts/portable/build.py --import-runtime "已解包发行版的Runtime目录"` 从可信的同版离线副本导入。导入只接受 [vendor.json](scripts/portable/vendor.json) 逐文件 SHA-256 匹配的 810 个依赖。Git 跟踪准备脚本及摘要，完整依赖可联网获取或从同版 Runtime 导入。
+- [build.py](scripts/portable/build.py) 按本次构建清单校验资源，[pages.cjs](scripts/portable/pages.cjs) 调用当前 integrate.js 生成页面，加入首次建号和离线图片映射。自动搜索携带目标函数、反应公式、转换表和 skyline.exe。仅向包内写入空编号表，忽略开发账号、快照、缓存及 Rust 工具链。升级前核对页面插入位置、计算依赖、许可与锁定摘要。
 - [compression.py](scripts/portable/compression.py) 对至少 256 KiB 的 EXE、DLL、DAT、BIN 和 WASM 调用 Windows cabinet.dll，按 8 MiB 独立分块执行 LZMS，压缩无收益的块原样保存。其余文件按内容去重，比较 Deflate 和直接存储。外层 ZIP 包含自定义 .lzms 和 .copy 条目，只能通过启动器完整还原。首次解包有额外耗时，日常从同版 Runtime 启动。
 - [Launcher.cs](scripts/portable/Launcher.cs) 校验整个内嵌包后在 EXE 旁展开 Runtime，支持 `--extract-only` 仅解包。已有版本标记冲突时退出，关窗后将旧 Runtime 改名再启动。文件损坏同样可改名重建。首次运行需要可写目录，建议预留 1 GB。程序未签名，仅支持本地功能。
 - [main.js](scripts/portable/main.js) 沿用 mona://local 和 Data/Profile，账号、预设、仓库和历史由 IndexedDB 管理。Data/Cache/increment-v1.sqlite 存模型，Data/Temp 存索引临时文件与日志。关闭后可清理后两者，首次计算可能变慢。只发 EXE 即为空白副本，迁移时关闭程序后连同整个 Data 复制到空目录。开发版 WebView2 数据与便携版独立，均不依赖其他子项目或对方的缓存。
@@ -22,7 +28,7 @@
 
 当前使用莫娜 7.3.1 WASM 做原生评分和复核，不再部署 Rust 7.1.1 旁路程序。日常运行不需要 Rust、Cargo 或编译器。以下 Rust 命令只供历史实验维护。
 
-开发者在 MonaReshape 目录使用 Python 3.12 和 PowerShell 7 执行以下命令。第一步从 Rust 官方服务器下载 1.87.0 Windows x64 GNU 三个组件，按 config/rust-gnu.json 核对 SHA-256，只安装到本项目的 tools/rustlocal/。已有离线包可改用第二行。两种安装途径任选一种。
+以下是历史 Rust 旁路工具的可选流程，与 [莫娜 WASM 源码构建](BUILD.md) 分开。开发者在 MonaReshape 目录使用 Python 3.12 和 PowerShell 7 执行以下命令。第一步从 Rust 官方服务器下载 1.87.0 Windows x64 GNU 三个组件，按 config/rust-gnu.json 核对 SHA-256，只安装到本项目的 tools/rustlocal/。已有离线包可改用第二行。两种安装途径任选一种。
 
 ```powershell
 python -B scripts/install-rust.py --online
@@ -241,7 +247,7 @@ Xᵢ = Mᵢ + max(0, Sᵢ + Δᵢ)
 
 ## 数据边界
 
-上游为 [genshin_artifact](https://github.com/1803233552/genshin_artifact/tree/d3c45da072646e468e5c6e864dc33e6ea8110585)。原版 7.3.1 内嵌主脚本声明 MONA_REVISION 为 d3c45da，源码基于同一提交，未引入随后发布的源码修正。EXE、WASM 摘要及 Worker 见 [release.json](mona/reshape/release.json)。Gitee 更新清单只用于查询原版，项目不会执行其更新程序。保留原始安装和账号数据。
+上游为 [genshin_artifact](https://github.com/1803233552/genshin_artifact/tree/d3c45da072646e468e5c6e864dc33e6ea8110585)。原版 7.3.1 内嵌主脚本声明 MONA_REVISION 为 d3c45da，源码基于同一提交，未引入随后发布的源码修正。上游基准见 [固定依赖清单](config/dependencies.json)，WASM、搜索程序摘要和 Worker 路径见输出目录 mona/reshape/release.json。Gitee 更新清单只用于查询原版，项目不会执行其更新程序。保留原始安装和账号数据。
 
 - mona/reshape 放置新增源码。本项目修改了侧栏入口，禁用了该副本的原更新机制。桌面版通过 integrate.js 在内存中向 7.3.1 前端注册 Vue 路由 /reshape 及 Element Plus 菜单，使用原有 router-view 和 keep-alive。没有独立重塑页跳转或 iframe。克隆源码中的 Reshape.vue 和路由文件供后续开发参考。使用原发行资源，避免本地重编译导致模块编号变化。
 - dist 为随附的 7.3.1 静态资源，tools 为本地依赖。部分原版图标需要联网。原版的桌面扫描、更新、远程服务等不属于本地网页版的功能。

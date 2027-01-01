@@ -1,7 +1,7 @@
 const fs=require('fs'),crypto=require('crypto'),path=require('path')
 module.exports=function(list,axes,dict,models,mins){
  const file=path.join(__dirname,'skyline.exe')
- if(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')!=='2aa3571c546635de99baf0368b429664b7cabaa8db4d3bdf2556d15f893cba2b')throw Error('索引工具版本不匹配')
+ if(crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')!==require('../release.json').skyline)throw Error('索引工具版本不匹配')
  // Identify optional fourth axes by graph dependencies, never by preset name.
  let required=0
  if(axes.length===4&&!mins.some(([k])=>k===axes[3])){

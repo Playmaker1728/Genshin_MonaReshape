@@ -1,3 +1,4 @@
+const pagesByName=require('./release.json').pages
 // Bind this release's Vue router and Element Plus menu before Vue mounts.
 const fs=require('fs')
 module.exports=html=>{
@@ -6,7 +7,7 @@ module.exports=html=>{
  const js=inline('history.js')+'\n'+inline('data.js')+'\n'+inline('records.js')+'\n'+inline('ui.js')
  const markup=JSON.stringify(read('index.html'))
  const shell=html.replace('</head>','<style>'+read('style.css')+'</style></head>')
- let bundle=fs.readFileSync('dist/js/app.45524e31.js','utf8')
+ let bundle=fs.readFileSync('dist/'+pagesByName.app,'utf8')
  function insert(old,next){
  if(bundle.split(old).length!==2)throw Error('不匹配的莫娜前端版本 '+old)
  bundle=bundle.replace(old,()=>next)
@@ -17,7 +18,7 @@ module.exports=html=>{
  const loader=bundle.match(/__name:"NewArtifactPlanPageWrapper".*?loader:(\(\)=>Promise.all.*?then\(a.bind\(a,14776\)\))/)?.[1]
  if(!loader)throw Error('找不到计算器加载器')
  insert('i=(0,n.defineComponent)({__name:"NewArtifactPlanPageWrapper"', 'i=(window.loadMonaEditor='+loader+',(0,n.defineComponent))({__name:"NewArtifactPlanPageWrapper"')
- const plan=require('./native')(fs.readFileSync('dist/js/artifact-plan-page.23795a16.js','utf8'))
+ const plan=require('./native')(fs.readFileSync('dist/'+pagesByName.plan,'utf8'))
  insert('Yn=()=>Promise.all([a.e(285),a.e(413)]).then(a.bind(a,14646))',
    'Yn=window.loadReshapePresetCard=()=>Promise.all([a.e(285),a.e(413)]).then(a.bind(a,14646))')
  // Both hosts serve /app and route locally via the hash.
@@ -28,7 +29,7 @@ module.exports=html=>{
  insert(menu,'n.h(d,{index:"/reshape"},{default:()=>[n.h(c,null,{default:()=>n.h("svg",{viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":2},[n.h("path",{d:"M20 11a8 8 0 1 0-1.5 6M20 4v7h-7"})])}),"重塑计算"]}),'+menu)
  const page='const ReshapePage={name:"ReshapePage",render(){return Vue.h("div",{class:"mona-reshape"})},mounted(){this.$el.innerHTML='+markup+';this.refreshReshape=mountReshape(this.$el,load,local,this.$.appContext);this.refreshReshape()},activated(){this.refreshReshape?.()},beforeUnmount(){this.refreshReshape?.dispose?.()}};'
  bundle='(async function(){\n'+js+'\n'+page+'\nawait load();\n'+bundle+'\n})().catch(e=>{document.getElementById("app").textContent="启动失败 "+e.message;console.error(e)})'
- const presets=fs.readFileSync('dist/js/character-presets-page.af265633.js','utf8')
+ const presets=fs.readFileSync('dist/'+pagesByName.presets,'utf8')
  const end=' "onRename","class","onClick"])],42,J)'.trim()
  if(presets.split(end).length!==2)throw Error('不匹配的计算预设页面')
  const card='var S=b,T=l(76955)'
