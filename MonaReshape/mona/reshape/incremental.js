@@ -86,48 +86,7 @@ function journal(scope,stats,inventory,tick){
        if(rows.length)put(k,rows)
        return rows
      },
-     close(){flush();db.close()},finish(){put(snapshot,now)},
-     item(a,others,env,options,ref,fallback){
-       const deps=others.map(signature),set=new Set(deps)
-       const root=digest([key,signature(a.item),env])
-       const rowKey=digest([root,deps,options,ref,fallback])
-       const vectorKey=digest([root,'vectors'])
-       return {
-         readRow:()=>get(rowKey),saveRow:r=>put(rowKey,r),
-         load(entries,deep){
-           const data=get(vectorKey)
-           if(!data)return []
-           const old=new Set(data.deps)
-           const added=others.filter((t,i)=>!old.has(deps[i]))
-           const same=!added.length&&data.deps.every(k=>set.has(k))
-           if(!same&&!deep)return []
-           const slots=new Set(added.map(t=>t.slot))
-           // Partition all combinations containing a new companion by first changed slot.
-           const pools=[],prior=new Set()
-           for(const slot of slots){
-             pools.push(others.filter((t,i)=>t.slot===slot?!old.has(deps[i]):!prior.has(t.slot)||old.has(deps[i])))
-             prior.add(slot)
-           }
-           for(const [k,x,w] of data.records){
-             const t=entries.get(k)
-             if(!t||!Number.isFinite(x))continue
-             const witness=w?.map(i=>data.deps[i])
-             if(!same&&(!witness||!witness.every(k=>set.has(k))))continue
-             t.witness=witness
-             if(added.length)t.lower=x
-             else t.saved=x
-           }
-           return pools
-         },
-         save(entries){
-           const indices=new Map(deps.map((k,i)=>[k,i]))
-           const records=[]
-           for(const t of entries)if(t.saved!=null&&!t.pruned)
-             records.push([t.key,t.saved,t.witness?.map(k=>indices.get(k))])
-           put(vectorKey,{deps,records});flush()
-         }
-       }
-     }
+     close(){flush();db.close()},finish(){put(snapshot,now)}
    }
  }catch{db?.close();stats.cacheError=true;return null}
 }

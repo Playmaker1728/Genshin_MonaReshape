@@ -32,17 +32,7 @@ function personal(kind,weights,wasm,cfg,base,ref){
    return (value([[i,mu]])-value([[i,-down]]))*mu/(mu+down)
  })
  if(w&&w.every(x=>Math.abs(x)<1e-12))throw Error('全部词条收益为零，请检查目标或改用手动权重。')
- return {weights:w,virtual(a){
-   // Move the ten accumulated substats, in the original addition order,
-   // to one carrier so independent deltas cannot cross-pair in the optimizer.
-   const keys=flat.map(t=>[t[0],fields.indexOf(t)])
-   const idx=a.normalTags.map(t=>ids.indexOf(t.name))
-   return {config:frozen,template:template[0],fixed:template.slice(1).map(t=>({...t,sub_stats:[]})),convert(v){
-     const x=totals.slice()
-     idx.forEach((i,j)=>x[i]=Math.max(0,totals[i]+(v[j]-a.normalTags[j].value)))
-     return keys.map(([k,i])=>[k,i<0?0:x[i]])
-   }}
- },make(a){
+ return {weights:w,make(a){
    const idx=a.normalTags.map(t=>ids.indexOf(t.name))
    if(w)return v=>{
      let sum=0

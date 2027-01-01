@@ -29,6 +29,7 @@ function processRoot(){
  let buf=[],n=0
  for await(const c of req){n+=c.length;if(n>20000000)throw Error('数据太大');buf.push(c)}
  let body=JSON.parse(Buffer.concat(buf)),o=body.opts
+ delete o.only // retired UI field, including requests from an old window
  if(![2,3,4].includes(o.m))throw Error('保底应在 2 到 4 之间')
  let worker=new Worker(__filename,{workerData:body});active++
  res.writeHead(200,{'Content-Type':'application/x-ndjson'})

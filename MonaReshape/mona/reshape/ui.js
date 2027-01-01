@@ -23,11 +23,11 @@ const fields=['暴击率','暴击伤害','攻击力%','固定攻击','生命值%
 $('weights').innerHTML=fields.map((x,i)=>'<label>'+x+'<input type="number" min="0" step="any" value="'+[1,1,.8,.2,0,0,0,0,.5,.5][i]+'"></label>').join('')
 const selfMode=()=>$('scope').value==='self'
 function opts(){
- const self=selfMode()?$('method').value:'',mode=$('mode').value
- const samples=+$('samples').value,only=+$('only').value
- const core=$('core').value||'auto'
- return {core,cold:$('cacheMode').value==='cold',algorithm:draft?.algorithm||'AStarV2',reference:core==='native',overrides,samples,only,exact:!samples,self,native:true,
- weights:[...$('weights').querySelectorAll('input')].map(t=>t.value===''?null:+t.value),
+ const mode=$('mode').value,self=selfMode()?$('method').value:mode==='delta'?'delta':''
+ const samples=+$('samples').value
+ const core=selfMode()?'weights':$('core').value||'auto'
+ return {core,cold:$('cacheMode').value==='cold',algorithm:draft?.algorithm||'AStarV2',reference:core==='native',overrides,samples,exact:!samples,self,native:true,
+ weights:self==='manual'?[...$('weights').querySelectorAll('input')].map(t=>t.value===''?null:+t.value):null,
  deep:!self&&mode==='full',
  id:acc(),name:preset(),fixed:!self&&mode==='fixed',m:+$('m').value,random:!$('roll').selectedIndex,
  burst:false}
@@ -35,8 +35,7 @@ function opts(){
 const methodName=()=>$(selfMode()?'method':'mode').selectedOptions[0].text
 const tips={
  full:'固定重塑件，重新选择其余四件，并与不用该件的最佳结果取高。遵守预设套装、主属性和面板限制。可发现跨部位互补，耗时最长。沿用莫娜搜索规则，不保证数学全局最优。',
- fixed:'只换基准配装上的同部位，仍与原仓库最优值比较。适合直接替换，可能低估重新搭配的收益。破坏套装会跳过，面板不达标记零。',
- pool:'从当前高分配装每部位取约三件并补充套装候选，再用原生算法重排。速度较快，可能遗漏原先低分的新搭配。建议用全仓复核。',
+ fixed:'固定其余四件和原套装效果，只替换同部位主副词条。忽略替换后的套装与面板限制，结果为假想收益。',
  delta:'在最优五件上叠加候选的新旧副属性差，再求目标变化。可体现乘区联动和暴击封顶。单项副属性总量最低截到零，未验证换装可行性或充能门槛。仅表示假想增量。',
  both:'在最优五件上各加减一个平均档，按目标差除以实际跨度求每条相对收益。减量最多为现有副属性总量。计算快，深度溢出时权重可能为零，忽略多条联动。',
  remove:'将最优五件中某类副属性全部移除，用损失除以移除的平均词条数。没有该属性时用增加一条的收益。能体现已有词条价值，但平均贡献不等于下一条的收益。',
@@ -95,6 +94,11 @@ const defaults=Object.fromEntries(prefs.map(k=>[k,$(k).value]))
 function restorePrefs(){
  const state={...defaults,...JSON.parse(localStorage.getItem(prefKey())||'{}')}
  state.core=state.core==='native'||state.reference?'native':'auto'
+ if(state.method==='delta'){
+   if(state.scope==='self'){state.scope='team';state.mode='delta'}
+   state.method='both'
+ }
+ if(!['full','fixed','delta'].includes(state.mode))state.mode='full'
  for(const k of prefs)$(k).value=state[k]
 }
 const selection=Vue.reactive({sets:[],stats:[]})
@@ -124,7 +128,7 @@ function renderEditor(blank=false,detached=false){
  let initial=blank?null:structuredClone(draft)
  let original,loaded=detached||blank?null:preset()
  const bridge=Vue.markRaw({initial,name:loaded,
-   create(){$('only').value='';setName('未命名试算');draft=null;renderEditor(true)},
+   create(){setName('未命名试算');draft=null;renderEditor(true)},
    attachControls(slot){
      if(!slot||version!==editorVersion)return
      const controls=$('reshapeControls')
@@ -143,7 +147,7 @@ function renderEditor(blank=false,detached=false){
    update(name,p){
      if(version!==editorVersion||busy)return
      if(name&&name!==loaded){
-       $('only').value='';loaded=name;setName(name)
+       loaded=name;setName(name)
        initial=structuredClone(pick()||p);original=p
      }
      const next=structuredClone(initial)
@@ -176,14 +180,15 @@ $('applyHistory').onclick=()=>{
  const {name,draft:p,options:o}=displayed
  setName(name);draft=structuredClone(p)
  if(!o.algorithm&&displayed.result.generic)draft.algorithm='AStarV2'
- $('scope').value=o.self?'self':'team'
- if(o.self)$('method').value=o.self
- $('mode').value=o.fixed?'fixed':o.deep||!o.native?'full':'pool'
+ const weighted=o.self&&o.self!=='delta'
+ $('scope').value=weighted?'self':'team'
+ if(weighted)$('method').value=o.self
+ $('mode').value=o.self==='delta'?'delta':o.fixed?'fixed':'full'
  $('m').value=o.m;$('roll').selectedIndex=o.random?0:1
  $('samples').value=o.exact?'0':String(o.samples)
  $('cacheMode').value=o.cold?'cold':'auto'
- $('core').value=o.core==='native'||o.reference?'native':'auto';$('only').value=o.only||''
- if(o.weights)weights().forEach((t,i)=>t.value=o.weights[i])
+ $('core').value=o.core==='native'||o.reference?'native':'auto'
+ if(o.self==='manual'&&o.weights)weights().forEach((t,i)=>t.value=o.weights[i])
  if(displayed.order){$('order').value=displayed.order;$('lambda').value=displayed.lambda;draw()}
  overrides=displayed.inventory===currentInventory?{...o.overrides}:JSON.parse(localStorage.getItem(rollKey())||'{}')
  renderEditor(false,!pick());$('conditions').close();change().catch(fail)
@@ -198,7 +203,6 @@ function presets(){
  if(list.some(([k])=>k===last))$('preset').value=last
  else if(list.some(([k])=>k==='丝柯克-苍耀'))$('preset').value='丝柯克-苍耀'
  $('preset').title='全部 '+$('preset').options.length+' 个已保存预设'
- $('only').value=''
 }
 function fail(e){$('status').textContent=String(e.message||e)}
 async function change(){
@@ -210,27 +214,25 @@ async function change(){
  if(!p?.character||!p.weapon||!p.targetFunction){$('settings').disabled=true;$('info').textContent='';$('go').disabled=true;return fail('请在莫娜计算器中保存包含角色、武器和目标的完整预设。')}
  localStorage.setItem(keyFor('reshape.last.'+acc()),preset())
  const o=opts()
- $('only').placeholder=o.self?'全部未忽略满级五星':'全部符合预设者'
  $('draftState').textContent=JSON.stringify(draft)===JSON.stringify(pick())?'':'试算中 · 保存后写入当前副本'
- $('teamBox').hidden=!!o.self;$('selfBox').hidden=!o.self
+ $('teamBox').hidden=selfMode();$('selfBox').hidden=!selfMode()
  $('weights').hidden=o.self!=='manual'
  coreInfo??=await local('/core')
  if(seq!==s)return
- const accelerated=o.core==='auto'&&o.deep&&o.exact
- $('coreHelp').textContent=o.self==='manual'?'手动权重不调用伤害核心。':o.core==='native'?
-   '逐向量调用莫娜 '+coreInfo.runtime+'，跳过缓存，适合复核。':accelerated?
-   '自动识别目标函数，预计算公共配装后枚举。无法验证时自动回退莫娜原生。':
-   '当前设置使用莫娜原生。选择整体伤害提升、全仓重新优化和全部枚举 可启用自动搜索。'
+ $('core').closest('label').hidden=selfMode()
+ $('coreHelp').textContent=selfMode()?(o.self==='manual'?'按手动权重计算分差。':'原生生成词条权重，再按副词条差值线性求和。'):
+   (o.fixed||o.self==='delta'?tips[$('mode').value]+' ':'')+
+   (o.reference?'逐向量调用莫娜 '+coreInfo.runtime+'，跳过缓存，适合复核。':'复用数学表达式，验证失败时整次回退原生。')
  $('cacheMode').disabled=o.reference
  $('cacheMode').closest('label').hidden=o.reference
  $('summary').textContent=methodName()
- $('warning').textContent=(o.exact?'枚举全部结果，可能耗时较长。':'抽样预览可能漏掉提升。')+(o.self?' 单件仅估算自身变化，覆盖所有未忽略满级五星。':$('mode').value==='pool'?' 候选池可能漏掉最佳搭配。':'')
+ $('warning').textContent=o.exact?'按完整分布枚举，原生逐次计算可能耗时较长。':'抽样预览可能漏掉提升。'
  const group=p.buffConfigGroups?.[p.activeBuffConfigGroupIndex??0]
  const target=p.useDSL||p.targetFunction.use_dsl?'自定义 DSL':p.targetFunction.name
  const aliases={MaxRecharge:'元素充能效率',MaxATK:'攻击力',MaxHP:'生命值',MaxDEF:'防御力',MaxEM:'元素精通'}
  $('info').textContent='共 '+$('preset').options.length+' 个预设 · '+p.character.level+' 级 · '+p.character.constellation+' 命 · 精炼 '+p.weapon.refine+' 阶 · '+(group?.name||'默认')+' · 启用 '+(group?.buffs??p.buffs??[]).filter(b=>!b.lock).length+' 项增益 · 最低充能 '+Math.round((p.constraint?.minRecharge??1)*100)+'% · 目标 '+(aliases[target]||target)
  $('scope').title=tips[o.self||$('mode').value]
- $('sampleHint').textContent=($('core').selectedOptions[0].text+' · ')+(methodName()+(o.self||accelerated?'':' '+o.algorithm))+' · '+o.m+' 次保底 · '+$('roll').value+' · '+$('samples').selectedOptions[0].text+(o.only?' · #'+o.only:'')
+ $('sampleHint').textContent=(selfMode()?'':$('core').selectedOptions[0].text+' · ')+methodName()+' · '+o.m+' 次保底 · '+$('roll').value+' · '+$('samples').selectedOptions[0].text
  $('status').textContent=$('warning').textContent+(aliases[target]?' 当前为属性目标。':'')
  if(result&&!busy)$('status').textContent='左侧为试算参数，右侧保留上次结果。成功完成后自动替换。'
 }
@@ -242,7 +244,7 @@ function show(run,msg){
    if(displayed===run&&key!==run.inventory)$('shown').textContent+=' · 仓库已变化，仅供回顾'
  })
  $('shown').hidden=false
- $('shown').textContent=run.title+' · '+run.target+' · '+(r.self?'自身估值，非实际换装收益':'原仓库基准')+' · '+r.rows.length+' 件'
+ $('shown').textContent=run.title+' · '+run.target+' · '+(r.fixed&&r.virtualSet?'假想替换 · 保留原套装效果':r.self==='delta'?'假想副属性增量':r.self?'自身估值':'原仓库基准')+' · '+r.rows.length+' 件'
  $('status').textContent=msg
  $('unit').textContent=r.self==='manual'?'分':'%'
  selection.sets=[];selection.stats=[]; $('slot').value='';$('search').value=''
@@ -256,7 +258,7 @@ function show(run,msg){
  $('intro').hidden=true
  labels.avg=r.self?'平均变化':'新分均值'
  $('order').querySelector('[value=avg]').textContent='04 '+labels.avg
- $('weightsOut').textContent=r.weights?fields.map((k,i)=>k+' '+gain(r.weights[i])).join('　'):r.self?tips.delta:''
+ $('weightsOut').textContent=r.weights?fields.map((k,i)=>k+' '+gain(r.weights[i])).join('　'):r.self?tips.delta:r.virtualSet?tips.fixed:''
  $('foot').textContent=r.skipped.length?'无法反推，已跳过 '+r.skipped.map(n=>'#'+n).join('、'):'已按两两组合比较六组保底。编号优先沿用 ReshapeLab，新增物品另行编号。'
  $('output').hidden=false;draw()
 }
@@ -304,9 +306,8 @@ $('table').onclick=e=>{
  $('dialog').showModal()
  }
 }
-$('params').onchange=e=>{if(e.target.id==='preset')draft=null;if(e.target.id==='preset')$('only').value='';change().catch(fail)}
+$('params').onchange=e=>{if(e.target.id==='preset')draft=null;change().catch(fail)}
 $('nativeBox').onchange=()=>change().catch(fail)
-$('only').oninput=()=>change().catch(fail)
 $('stop').onclick=()=>ctrl?.abort()
 for(let k of ['slot','order','search','lambda'])$(k).oninput=()=>{draw();if(k==='order'||k==='lambda')savePreferences()}
 $('go').onclick=async()=>{
@@ -319,14 +320,13 @@ $('go').onclick=async()=>{
  if(JSON.stringify(latest)!==JSON.stringify(data)){refreshLater=true;fail('数据已变化，已停止使用旧预设。');return}
  
  $('status').textContent='正在准备计算…'
- if($('only').value&&!$('only').checkValidity())throw Error('请填写正整数编号')
  const trial=structuredClone(data)
  const table=trial['mona_account_presets_'+acc()]??={}
  Object.defineProperty(table,preset(),{value:{item:draft},enumerable:true,configurable:true})
  savePreferences()
  const options=structuredClone(opts()),account=identity()
  const inventory=currentInventory
- const key=await fingerprint(['v8',(coreInfo??await local('/core')).version,account,inventory,draft,options])
+ const key=await fingerprint(['v16',(coreInfo??await local('/core')).version,account,inventory,draft,options])
  const cached=await historyDB('get',key).catch(()=>null)
  if(ctrl.signal.aborted)return
  if(cached&&!options.reference&&!options.cold){show(cached,'已复用相同仓库与参数的结果');return}
@@ -343,7 +343,7 @@ $('go').onclick=async()=>{
  if(v.result){
    const r=v.result
    const engine=r.generic?(r.exact?'枚举':'抽样 '+r.samples):'公式枚举'
-   const title=[new Date(time).toLocaleString(),name+(JSON.stringify(draft)===JSON.stringify(pick())?'':'（试调）'),method,r.route||'旧版公式',options.m+'保底',options.random?'随机':'均档',engine,options.only?'#'+options.only:'全部'].join(' · ')
+   const title=[new Date(time).toLocaleString(),name+(JSON.stringify(draft)===JSON.stringify(pick())?'':'（试调）'),method,r.route||'旧版公式',options.m+'保底',options.random?'随机':'均档',engine,'全部'].join(' · ')
    const run={order:$('order').value,lambda:$('lambda').value,key,account,inventory,time,name,title,method,options,target:r.target,draft:structuredClone(draft),result:r}
    show(run,'计算完成')
    try{

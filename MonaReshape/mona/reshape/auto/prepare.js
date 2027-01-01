@@ -22,14 +22,14 @@ function prepare({cfg,list,set,sets,spec,dict,models},tick){
   a.s=set?+(a.item.set_name===set):active.has(a.s)?a.s:0
   a.c=special.has(a.c)?a.c:0
   a.main=vec([a.item.main_stat]);a.v=vec([a.item.main_stat,...a.item.sub_stats])
-  a.group=a.legal?[a.i,a.s,a.c].join():'inactive'
+  a.group=[a.i,a.s,a.c].join()
  }
  if(!set&&axes.length>1){
     if(axes.length>4)throw Error('自由配装有效维度过多')
     return {axes,mins,vec,...require('./indexed')(list,axes,dict,models,mins)}
  }
- const slots=field.map((_,j)=>list.filter(a=>a.legal&&a.i===j))
- const group=new Map(list.filter(a=>a.legal).map(a=>[a.group,a]))
+ const slots=field.map((_,j)=>list.filter(a=>a.i===j))
+ const group=new Map(list.map(a=>[a.group,a]))
  function dom(v,u){for(let j=0;j<v.length;j++)if(v[j]<u[j])return false;return true}
  // Keep only undominated real witnesses within the same compatible set state.
  function insert(rows,v,ids){
@@ -43,7 +43,7 @@ function prepare({cfg,list,set,sets,spec,dict,models},tick){
   for(let a of slot){if(!res.has(a.group))res.set(a.group,{s:a.s,c:a.c,n:0,rows:[]});let r=res.get(a.group);r.n++;insert(r.rows,a.v,[a.j])}
   return [...res.values()]
  }
- let bins={inactive:{n:1,bs:{}}},combos=0,states=0,nrows=0,slots2=slots.map(groupSlot)
+ let bins={},combos=0,states=0,nrows=0,slots2=slots.map(groupSlot)
  for(let p=0;p<5;p++){
   let dp=[{s:[],c:0,n:1,rows:[{v:empty,ids:[]}]}]
   for(let j of [4,2,3,0,1].filter(j=>j!=p)){
@@ -76,7 +76,7 @@ function prepare({cfg,list,set,sets,spec,dict,models},tick){
   }
   tick(0,list.length,'预计算公共配装 '+(p+1)+'/5')
  }
- combos=list.reduce((s,a)=>s+(a.legal?bins[a.group].n:0),0)/5
+ combos=list.reduce((s,a)=>s+bins[a.group].n,0)/5
  return {bins,axes,combos,states,nrows,mins,vec}
 }
 module.exports=prepare

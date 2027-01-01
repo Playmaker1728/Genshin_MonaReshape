@@ -1,1 +1,1 @@
-module.exports='auto-14.2/'+require('../release.json').runtimeSha
+module.exports='auto-16.0/'+require('../release.json').runtimeSha

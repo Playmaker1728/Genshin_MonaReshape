@@ -1,15 +1,23 @@
 const {engine}=require('../engine')
-const {input}=require('../generic')
+const {input,design,samplePlan}=require('../generic')
 const {journal}=require('../incremental')
 const {setup,generate,field}=require('./models')
 const {sum,range}=require('./base'),prepare=require('./prepare')
 const {pairs,outcomes,titles,sets}=require('../outcomes')
 const version=require('./version')
 
-async function automatic(d,{name,id=1,only=0,m=4,random=true,overrides={},resume=false,cold=false},tick){
- const api=await engine(),{cfg,list,inventory}=input(d,id,name)
+async function automatic(d,{name,id=1,only=0,exact=true,samples=64,m=4,random=true,overrides={},resume=false,cold=false},tick){
+ const api=await engine()
+ let {cfg,list,inventory}=await input(d,id,name,null,api)
  cfg.algorithm='AStarV2'
- const stats={computed:0,rowsReused:0,reused:0,restricted:0,projected:0,merged:0,pruned:0}
+ const stats={computed:0,reused:0,projected:0,merged:0,pruned:0}
+ // A required four-piece set can leave at most one position off-set.
+ const required=cfg.constraint.set_mode.Set4
+ if(required){
+   const slots=new Set(list.filter(a=>a.item.set_name===required).map(a=>a.i))
+   if(slots.size<4)throw Error('主词条筛选后无法组成指定四件套')
+   if(slots.size===4)list=list.filter(a=>!slots.has(a.i)||a.item.set_name===required)
+ }
  const disk=resume&&!cold?journal([version,id,cfg],stats,inventory,tick):null
  try{
  tick(0,list.length,'分析目标函数和套装')
@@ -63,19 +71,30 @@ async function automatic(d,{name,id=1,only=0,m=4,random=true,overrides={},resume
  }
  verify(list[top],...base[top])
  const targets=only?list.filter(a=>a.no===Number(only)):list
+ const N=[32,64,128,256,512].includes(samples)?samples:64,draws=exact?null:design(N)
  let done=0
  let rows=[],skipped=[]
  for(let a of targets){
-  tick(++done,targets.length,'自动搜索 · 枚举重塑结果')
+  tick(++done,targets.length,exact?'自动搜索 · 枚举重塑结果':'自动搜索 · 抽样预览')
   let b=bins[a.group];if(!b.n)continue
   let fallback=Math.max(0,...list.filter(o=>o.i==a.i&&o!=a).map(o=>base[o.j][0]))
   let sub=a.item.sub_stats,used=sub.map(([k])=>vec([[k,1]]).some(Boolean)),map=new Map()
-  let rolls=outcomes({...a,forceN:overrides[a.id]},m,random,true,true,(v,q,ps)=>{
+  function record(v,q,ps){
    if(!q)return;records++
    let key=v.join(),z=map.get(key)
    if(!z){let x=vec([a.item.main_stat,...sub.map(([k],j)=>[k,v[j]])]);z={x,v:v.slice(),w:[0,0,0,0,0,0]};map.set(key,z)}
    for(let [k,p] of ps)z.w[k]+=q*p
-  },true,used)
+  }
+  let rolls
+  if(exact)rolls=outcomes({...a,forceN:overrides[a.id]},m,random,true,true,record,true,used)
+  else{
+   const plan=samplePlan(a,m,random,overrides,draws)
+   rolls=plan?.rolls
+   if(plan)pairs.forEach((pair,i)=>{
+     const order=pair.concat([0,1,2,3].filter(j=>!pair.includes(j)))
+     for(let j=0;j<N;j++)record(plan.draw(order,j),1/N,[[i,1]])
+   })
+  }
   if(!rolls){skipped.push(a.no);continue}
   let all=[...map.values()],results=pairs.map(pair=>({pair,mass:0,avg:0,gain:0,p:0})),high=0
   unique+=all.length
@@ -124,7 +143,7 @@ async function automatic(d,{name,id=1,only=0,m=4,random=true,overrides={},resume
  disk?.finish()
  return {id,name,m,random,ref,rows,skipped,base:equipment,target:cfg.target_function.use_dsl?'DSL':cfg.target_function.name,
    core:'auto',route:'自动搜索 · '+models.length+' 个模型'+(ctx.reused?'（复用）':''),revision:version,statsRun:stats,
-   deep:true,fixed:false,self:'',generic:true,exact:true,samples:0}
+   deep:true,fixed:false,self:'',generic:true,exact,samples:exact?0:N}
  }finally{disk?.close()}
 }
 module.exports={automatic,version}

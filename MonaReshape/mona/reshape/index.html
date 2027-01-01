@@ -29,20 +29,20 @@
 <footer id="foot" class="muted"></footer></div></div></main>
 <dialog id="config"><header><h1>计算设置</h1></header><div class="settingsBody">
 <div id="nativeBox">
-<label>计算核心<select id="core"><option value="auto">自动搜索（默认）</option><option value="native">莫娜原生 · 逐次计算</option></select></label>
-<p id="coreHelp"></p>
 <label>评价范围<select id="scope"><option value="team">整体伤害提升</option><option value="self">单件圣遗物自身提升</option></select></label>
 
 <h3>评价方法 <button class="help" data-help="method">?</button></h3>
-<label id="teamBox">配装搜索<select id="mode"><option value="full">全仓重新优化</option><option value="fixed">固定最优配装其余四件</option><option value="pool">候选池快速估算</option></select></label>
-<label id="selfBox">单件策略<select id="method"><option value="delta">单件属性增量评价</option><option value="both">当前配装双向边际收益</option><option value="remove">属性移除与恢复收益</option><option value="manual">手动词条权重</option></select></label>
+<label id="teamBox">目标函数评价<select id="mode"><option value="full">全仓重新优化</option><option value="fixed">最优配装单件替换（其余四件固定）</option><option value="delta">单件副属性增量评价</option></select></label>
+<label id="selfBox">词条权重<select id="method"><option value="both">当前配装双向边际收益</option><option value="remove">属性移除与恢复收益</option><option value="manual">手动词条权重</option></select></label>
+<label>计算核心<select id="core"><option value="auto">自动搜索（默认）</option><option value="native">莫娜原生 · 逐次计算</option></select></label>
+<p id="coreHelp"></p>
 <div id="weights" class="duo"></div>
 <h3>重塑分布 <button class="help" data-help="roll">?</button></h3>
 <div class="duo"><label>合计保底<select id="m"><option>4</option><option>3</option><option>2</option></select></label>
 <label>强化幅度<select id="roll"><option>随机四档</option><option>固定平均档</option></select></label></div>
 <h3>计算精度 <button class="help" data-help="accuracy">?</button></h3>
-<div class="duo"><label>概率计算<select id="samples"><option value="0">全部枚举</option><option value="32">预览 · 32 样本</option><option value="64">预览 · 64 样本</option><option value="128">预览 · 128 样本</option><option value="256">预览 · 256 样本</option><option value="512">预览 · 512 样本</option></select></label>
-<label>限定编号<input id="only" min="1" type="number" placeholder="留空计算全部"></label></div>
+<label>概率计算<select id="samples"><option value="0">全部枚举</option><option value="32">预览 · 32 样本</option><option value="64">预览 · 64 样本</option><option value="128">预览 · 128 样本</option><option value="256">预览 · 256 样本</option><option value="512">预览 · 512 样本</option></select></label>
+<p>只计算仓库中未锁定且符合预设主词条的满级五星圣遗物。可在结果中按编号筛选。</p>
 <p id="warning"></p></div>
 <h3>计算缓存</h3>
 <label>执行方式<select id="cacheMode"><option value="auto">自动复用 · 历史与表达式模型</option><option value="cold">完整重算 · 跳过历史和模型缓存</option></select></label>

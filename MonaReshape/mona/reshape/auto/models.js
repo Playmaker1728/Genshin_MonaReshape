@@ -7,19 +7,11 @@ function setup(api,cfg,list){
  if(Object.entries(cfg.constraint).some(([k,v])=>v>0&&!['hp_min','crit_min','recharge_min'].includes(k)))throw Error('面板约束需原生搜索')
  const sets=['',...new Set(list.map(a=>a.item.set_name))],spec=['',...new Set(list.map(a=>a.item.main_stat).filter(([k])=>!keys.includes(k)).map(String))]
  spec.sort((a,b)=>Number(a.startsWith('Healing'))-Number(b.startsWith('Healing')))
- const mask=field.map((_,j)=>list.find(a=>a.i===j).item)
- const valid=new Map()
  for(let [j,a] of list.entries()){
    a.j=j;a.s=sets.indexOf(a.item.set_name);a.c=Math.max(0,spec.indexOf(String(a.item.main_stat)))
-   let k=a.i+':'+a.item.main_stat[0]
    if(a.c&&a.i!==3&&!(a.i===4&&spec[a.c].startsWith('Healing')))throw Error('未知特殊主词条')
-  if(!valid.has(k)){
-     let p=mask.slice();p[a.i]=a.item
-     valid.set(k,!cfg.filter.auto_by_target_function||api.OptimizeSingleWasm.optimize({...cfg,algorithm:'Naive',constraint:{set_mode:'Any'}},p)[0]?.[field[a.i]]===a.id)
-   }
-   a.legal=valid.get(k)
  }
- if(set&&!sets.includes(set)||field.some((_,j)=>!list.some(a=>a.i===j&&a.legal)))throw Error('没有合法配装')
+ if(set&&!sets.includes(set)||field.some((_,j)=>!list.some(a=>a.i===j)))throw Error('没有合法配装')
  if(sets.length>128||spec.length>16||list.length>5000)throw Error('超出预计算容量')
  return {cfg,list,set,sets,spec}
 }
@@ -94,4 +86,4 @@ function generate(api,ctx,tick,disk){
  disk?.graphs(signature,{graphs:models.map(m=>m.g),dict})
  return {...ctx,models,dict}
 }
-module.exports={setup,generate,field}
+module.exports={setup,generate,field,attach}
