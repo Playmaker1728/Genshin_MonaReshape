@@ -6,7 +6,7 @@ async function engine(){
  if(require('node:crypto').createHash('sha256').update(binary).digest('hex')!==release.runtimeSha)
    throw Error('原生核心与 release.json 版本不符，请核对资源后再计算')
  return new Promise((resolve,reject)=>{
- const timer=setTimeout(()=>reject(Error('7.1.3 计算引擎初始化超时，请核对 dist 文件')),15000)
+ const timer=setTimeout(()=>reject(Error('7.3.1 计算引擎初始化超时，请核对 dist 文件')),15000)
  const c=vm.createContext({console:{...console,error:(...args)=>{c.lastError=args.join(" ").split("Stack:")[0].slice(0,300)}},TextEncoder,TextDecoder,performance,Response,fetch:async url=>{
    if(url!=='/'+release.wasm){clearTimeout(timer);reject(Error('工作线程与原生核心版本不匹配'));return new Response(null,{status:404})}
    return new Response(binary,{headers:{'Content-Type':'application/wasm'}})

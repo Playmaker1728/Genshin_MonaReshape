@@ -75,15 +75,16 @@ async function input(d,id,name,self,api){
    })
  }
  if(!list.length)throw Error('没有符合主词条要求的未锁定满级五星圣遗物。')
- return {cfg,list,inventory}
+ return {cfg,list,inventory,raw}
 }
 async function generic(d,{id=1,name,m=4,random=true,fixed=false,overrides={},samples=64,only=0,deep=false,burst=false,self='',weights,exact=true,parallel=true,core='native',resume=false,reference=true,algorithm='AStarV2'},tick=()=>{}){
  if(self&&!['manual','both','remove','delta'].includes(self))throw Error('未知单件策略')
  const fastMode=core==='auto'&&(fixed||self==='delta')
  const revision=[require('./auto/version'),core]
  const manual=self==='manual'
- const wasm=manual?null:await engine(),{cfg,list,inventory}=await input(d,id,name,self,wasm)
+ const wasm=manual?null:await engine(),{cfg,list,inventory,raw}=await input(d,id,name,self,wasm)
  if(!['AStar','AStarV2','AStarMobile','Naive'].includes(algorithm))throw Error('不支持的配装算法')
+ const counts=only?null:require('./candidates').candidates(raw,inventory,list,cfg,!self&&!fixed)
  cfg.algorithm=algorithm
 
  const N=[32,64,128,256,512].includes(samples)?samples:64,draws=design(N)
@@ -163,7 +164,7 @@ async function generic(d,{id=1,name,m=4,random=true,fixed=false,overrides={},sam
  for(const a of targets){
  tick(++total,targets.length,exact?'枚举重塑结果':'抽样预览')
  const others=self?[]:companion(a)
- if(!self&&(!others?.length||fields.some((_,i)=>i!==a.i&&!others.some(t=>lookup.get(t.id).i===i))))continue
+ if(!self&&(!others?.length||fields.some((_,i)=>i!==a.i&&!others.some(t=>lookup.get(t.id).i===i)))){counts?.exclude(a);continue}
  const plan=exact?null:samplePlan(a,m,random,overrides,draws)
  if(!exact&&!plan){skipped.push(a.no);continue}
  let fallback=fixed||self?0:ref
@@ -236,6 +237,6 @@ async function generic(d,{id=1,name,m=4,random=true,fixed=false,overrides={},sam
  }finally{disk?.close();await workers.close()}
  if(!rows.length)throw Error('没有可评价的重塑结果，请检查预设、套装条件及强化历史。')
  const route=fastMode?'自动搜索 · '+(fixed?'单件替换表达式':'单件增量表达式')+(stats.modelReuse?'（复用）':''):manual?'手动权重':evaluator?.weights?'原生生成权重 · 线性求值':'莫娜原生 '+require('./release.json').runtime+' · 逐次计算'
- return {core,route,virtualSet:fixed,revision,statsRun,id,name,m,random,fixed,ref,target:label,base:base.map(t=>lookup.get(t.id).no),rows,skipped,self,weights:evaluator?.weights,exact,samples:exact?0:N,deep,generic:true}
+ return {selection:counts?.finish(rows,skipped),core,route,virtualSet:fixed,revision,statsRun,id,name,m,random,fixed,ref,target:label,base:base.map(t=>lookup.get(t.id).no),rows,skipped,self,weights:evaluator?.weights,exact,samples:exact?0:N,deep,generic:true}
 }
 module.exports={generic,input,samplePlan,design}

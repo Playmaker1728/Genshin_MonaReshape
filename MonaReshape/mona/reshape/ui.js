@@ -236,6 +236,19 @@ async function change(){
  $('status').textContent=$('warning').textContent+(aliases[target]?' 当前为属性目标。':'')
  if(result&&!busy)$('status').textContent='左侧为试算参数，右侧保留上次结果。成功完成后自动替换。'
 }
+function showCandidates(c){
+ $('candidateStats').hidden=!c
+ $('candidateBreakdown').open=false
+ if(!c)return // Older reports have no recorded selection. Never infer it from today's inventory.
+ const labels=[['仓库',c.total],['主词条合格',c.main],['套装排除',c.excluded],['参与评价',c.ranked],['保底组合',c.groups]]
+ if(c.skipped)labels.splice(3,0,['无法反推',c.skipped])
+ $('candidateCounts').innerHTML=labels.map(([name,n])=>'<span>'+name+'<b>'+num(n)+'</b></span>').join('')
+ $('candidateReason').textContent=c.reason
+ $('candidateStages').textContent='仓库 '+c.total+' 件，排除锁定 '+c.locked+' 件、其余非五星或未满级 '+c.under+' 件，剩余 '+c.eligible+' 件。主词条排除 '+(c.eligible-c.main)+' 件，强化历史无法反推 '+c.skipped+' 件。每件比较六组保底。'
+ const headers=['部位','主词条合格',...c.names.map(n=>(names[n]||n)+'套内'),'套装排除','无法反推','参与评价']
+ const row=(tag,values)=>'<tr>'+values.map(v=>'<'+tag+'>'+esc(v)+'</'+tag+'>').join('')+'</tr>'
+ $('candidateTable').innerHTML='<thead>'+row('th',headers)+'</thead><tbody>'+c.slots.map(s=>row('td',[slots[s.key],s.main,...s.inside,s.excluded,s.main-s.excluded-s.ranked,s.ranked])).join('')+'</tbody>'
+}
 function show(run,msg){
  const r=run.result
  displayed=run;$('inspect').disabled=false
@@ -260,6 +273,7 @@ function show(run,msg){
  $('order').querySelector('[value=avg]').textContent='04 '+labels.avg
  $('weightsOut').textContent=r.weights?fields.map((k,i)=>k+' '+gain(r.weights[i])).join('　'):r.self?tips.delta:r.virtualSet?tips.fixed:''
  $('foot').textContent=r.skipped.length?'无法反推，已跳过 '+r.skipped.map(n=>'#'+n).join('、'):'已按两两组合比较六组保底。编号优先沿用 ReshapeLab，新增物品另行编号。'
+ showCandidates(r.selection)
  $('output').hidden=false;draw()
 }
 function gain(v){return v==null?'—':result?.self==='manual'?v.toFixed(4)+' 分':pc(v)}
@@ -326,7 +340,7 @@ $('go').onclick=async()=>{
  savePreferences()
  const options=structuredClone(opts()),account=identity()
  const inventory=currentInventory
- const key=await fingerprint(['v16',(coreInfo??await local('/core')).version,account,inventory,draft,options])
+ const key=await fingerprint(['v17',(coreInfo??await local('/core')).version,account,inventory,draft,options])
  const cached=await historyDB('get',key).catch(()=>null)
  if(ctrl.signal.aborted)return
  if(cached&&!options.reference&&!options.cold){show(cached,'已复用相同仓库与参数的结果');return}

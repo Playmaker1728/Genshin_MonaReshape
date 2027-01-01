@@ -8,7 +8,8 @@ const version=require('./version')
 
 async function automatic(d,{name,id=1,only=0,exact=true,samples=64,m=4,random=true,overrides={},resume=false,cold=false},tick){
  const api=await engine()
- let {cfg,list,inventory}=await input(d,id,name,null,api)
+ let {cfg,list,inventory,raw}=await input(d,id,name,null,api)
+ const counts=only?null:require('../candidates').candidates(raw,inventory,list,cfg,true)
  cfg.algorithm='AStarV2'
  const stats={computed:0,reused:0,projected:0,merged:0,pruned:0}
  // A required four-piece set can leave at most one position off-set.
@@ -16,7 +17,11 @@ async function automatic(d,{name,id=1,only=0,exact=true,samples=64,m=4,random=tr
  if(required){
    const slots=new Set(list.filter(a=>a.item.set_name===required).map(a=>a.i))
    if(slots.size<4)throw Error('主词条筛选后无法组成指定四件套')
-   if(slots.size===4)list=list.filter(a=>!slots.has(a.i)||a.item.set_name===required)
+   if(slots.size===4)list=list.filter(a=>{
+     if(!slots.has(a.i)||a.item.set_name===required)return true
+     counts?.exclude(a)
+     return false
+   })
  }
  const disk=resume&&!cold?journal([version,id,cfg],stats,inventory,tick):null
  try{
@@ -76,7 +81,7 @@ async function automatic(d,{name,id=1,only=0,exact=true,samples=64,m=4,random=tr
  let rows=[],skipped=[]
  for(let a of targets){
   tick(++done,targets.length,exact?'自动搜索 · 枚举重塑结果':'自动搜索 · 抽样预览')
-  let b=bins[a.group];if(!b.n)continue
+  let b=bins[a.group];if(!b.n){counts?.exclude(a);continue}
   let fallback=Math.max(0,...list.filter(o=>o.i==a.i&&o!=a).map(o=>base[o.j][0]))
   let sub=a.item.sub_stats,used=sub.map(([k])=>vec([[k,1]]).some(Boolean)),map=new Map()
   function record(v,q,ps){
@@ -141,7 +146,7 @@ async function automatic(d,{name,id=1,only=0,exact=true,samples=64,m=4,random=tr
  if(!rows.length)throw Error('无可计算候选')
  Object.assign(stats,{computed:unique,merged:records-unique,pruned:discard,projected:evals,combos,nrows,models:models.length,modelReuse:!!ctx.reused})
  disk?.finish()
- return {id,name,m,random,ref,rows,skipped,base:equipment,target:cfg.target_function.use_dsl?'DSL':cfg.target_function.name,
+ return {selection:counts?.finish(rows,skipped),id,name,m,random,ref,rows,skipped,base:equipment,target:cfg.target_function.use_dsl?'DSL':cfg.target_function.name,
    core:'auto',route:'自动搜索 · '+models.length+' 个模型'+(ctx.reused?'（复用）':''),revision:version,statsRun:stats,
    deep:true,fixed:false,self:'',generic:true,exact,samples:exact?0:N}
  }finally{disk?.close()}

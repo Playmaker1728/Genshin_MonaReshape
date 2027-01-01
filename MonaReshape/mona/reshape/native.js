@@ -12,24 +12,24 @@ module.exports=function adapt(plan){
    return plan.slice(i,j)
  }
  const div='(0,l.createElementVNode)("div",',node='(0,l.createVNode)('
- const aliases=slice('const a=E.kZ,o=w','return(0,l.openBlock)')
- const dialogs=(slice(node+'a,{modelValue:ya.',','+node+'a,{modelValue:il.')+','+
-   slice(node+'a,{modelValue:Gt.',','+node+'Se,{class:"big-container"')).replaceAll(node+'a,{',node+'a,{appendToBody:true,')
- const body=slice(div+'Cr,',','+div+'Or,')+','+
-   'l.h("div",{class:"reshape-controls-slot",ref:bridge.attachControls}),'+slice(div+'Hr,',',dl.value.length>0?')+']),'+
-   slice(node+'M),'+div+'Jr,',']),_:1}),'+node+'ke,{sm:24,md:12')
+ const aliases=slice('const a=$.kZ,o=O','return(0,l.openBlock)')
+ const dialogs=(slice(node+'a,{modelValue:Da.',','+node+'a,{modelValue:kl.')+','+
+   slice(node+'a,{modelValue:Ot.',','+node+'se,{class:"big-container"')).replaceAll(node+'a,{',node+'a,{appendToBody:true,')
+ const body=slice(div+'Ir,',','+div+'oi,')+','+
+   'l.h("div",{class:"reshape-controls-slot",ref:bridge.attachControls}),'+slice(div+'ni,',',Vl.value.length>0?')+']),'+
+   slice(node+'k),'+div+'Si,',']),_:1}),'+node+'ne,{sm:24,md:12')
  plan=replaceOnce(plan,'__name:"NewArtifactPlanPage",async setup(e)','__name:"NewArtifactPlanPage",props:["reshapeBridge"],async setup(e)')
- plan=replaceOnce(plan,'const s=V.presets.value[e];if(!s||!s.item)return;', 'const s=typeof e==="object"?{item:e}:V.presets.value[e];if(!s||!s.item)return;')
- const marker='return(0,l.watch)(()=>I.currentAccountId.value,()=>{dl.value=[]'
+ plan=replaceOnce(plan,'const s=m.presets.value[e];if(!s||!s.item)return;', 'const s=typeof e==="object"?{item:e}:m.presets.value[e];if(!s||!s.item)return;')
+ const marker='return(0,l.watch)(()=>f.currentAccountId.value,()=>{Vl.value=[]'
  plan=replaceOnce(plan,marker,`
  if(e.reshapeBridge){
    const bridge=e.reshapeBridge
-   if(bridge.initial)la(bridge.initial)
-   Yt.value=bridge.name||null
-   const read=()=>JSON.parse(JSON.stringify(aa()))
+   if(bridge.initial)ha(bridge.initial)
+   Gt.value=bridge.name||null
+   const read=()=>JSON.parse(JSON.stringify(ma()))
    l.nextTick(()=>{
-     bridge.ready(read(),{limits:Ht,effects:Wt,sets:A.A,stats:Ft.A})
-     l.watch(()=>[Yt.value,read()],([name,p])=>bridge.update(name,p),{deep:true,flush:'post'})
+     bridge.ready(read(),{limits:Pt,effects:qt,sets:a(42052).A,stats:Xt.A})
+     l.watch(()=>[Gt.value,read()],([name,p])=>bridge.update(name,p),{deep:true,flush:'post'})
    })
    return (e,t)=>{
      ${aliases}
@@ -37,5 +37,5 @@ module.exports=function adapt(plan){
    }
  }
  `+marker)
- return replaceOnce(plan,'function G(){const e=$.params.presetName','const inEditor=!!e.reshapeBridge;function G(){if(inEditor)return;const e=$.params.presetName')
+ return replaceOnce(plan,'function S(){const e=v.params.presetName','const inEditor=!!e.reshapeBridge;function S(){if(inEditor)return;const e=v.params.presetName')
 }

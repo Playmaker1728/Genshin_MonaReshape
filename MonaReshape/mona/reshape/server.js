@@ -40,12 +40,12 @@ function processRoot(){
  }
  if(req.method!=='GET')return send('text/plain','Denied',403)
  if(k==='/snapshot'&&req.headers['x-reshape']==='local')return send('application/json',fs.readFileSync('data/snapshot.json'))
- if(k==='/js/artifact-plan-page.533bab16.js')return send('text/javascript',plan)
+ if(k==='/js/artifact-plan-page.23795a16.js')return send('text/javascript',plan)
  if(k==='/'||k==='/reshape'||k==='/mona'){
  res.writeHead(302,{Location:k==='/mona'?'/app#/artifacts':'/app#/reshape'});return res.end()
  }
- if(k==='/js/character-presets-page.ef2b0a89.js')return send('text/javascript',presetPage)
- if(k==='/js/app.aa63b7e2.js')return send('text/javascript',bundle)
+ if(k==='/js/character-presets-page.af265633.js')return send('text/javascript',presetPage)
+ if(k==='/js/app.45524e31.js')return send('text/javascript',bundle)
  if(/^\/local\/[0-3]\.js$/.test(k))return send('text/javascript',fs.readFileSync('tools/node_modules/'+vendor[k[7]]))
  if(/^\/[\w./-]+$/.test(k)&&!k.includes('..')){
  let mime={'.js':'text/javascript','.css':'text/css','.ico':'image/x-icon','.wasm':'application/wasm','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.jpg':'image/jpeg'}[path.extname(k)]

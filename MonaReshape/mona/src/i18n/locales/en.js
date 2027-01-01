@@ -55,6 +55,7 @@ export default {
         setup: "Settings",
         theme: "Theme Settings",
         bestSet: "Best Set",
+        ranking: "Leaderboard",
     },
     helpPage: {
         exportToolDescription: "View various Genshin Impact artifact export tools, support importing multiple formats into Mona's Fortune-telling Shop.",
@@ -272,6 +273,9 @@ export default {
         newPreset: "New Preset",
         savePreset: "Save Preset",
         saveAsPreset: "Save as Preset",
+        searchPreset: "Search Presets",
+        noPreset: "No Presets",
+        noPresetMatched: "No Matching Preset",
         tfNormal: "Normal",
         beta: "BETA",
         statAnalysis: "Stat Analysis",

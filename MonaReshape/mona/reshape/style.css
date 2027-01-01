@@ -131,3 +131,13 @@ p{margin:10px 0}summary{font-weight:600}details p{line-height:1.9}#go{margin-lef
  .buffLine small{display:block}
 }
 .mona-reshape .presetVisual{max-width:360px;margin:12px auto;pointer-events:none}
+
+.mona-reshape #candidateStats{padding:12px 16px}
+.mona-reshape #candidateCounts{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px}
+.mona-reshape #candidateCounts b{color:var(--accent);font-size:17px;margin-left:5px}
+.mona-reshape #candidateReason{margin:6px 0;font-size:13px}
+.mona-reshape #candidateBreakdown{margin:0;padding:0;background:transparent}
+.mona-reshape #candidateBreakdown summary{color:var(--accent);font-size:13px}
+.mona-reshape .candidateScroll{overflow-x:auto}
+.mona-reshape #candidateTable{width:100%;font-size:13px}
+.mona-reshape #candidateTable :is(th,td){padding:5px 8px;white-space:nowrap}

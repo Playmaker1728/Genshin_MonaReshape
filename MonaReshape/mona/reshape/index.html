@@ -14,9 +14,16 @@
 </aside>
 <div class="results">
 <section class="theme-card between"><span id="status" role="status">读取本地副本…</span><button id="stop" hidden>停止计算</button></section>
-<div id="shown" hidden></div><div id="intro"><h2>重塑排名</h2><p>选择角色预设，再打开「计算设置」调整评价方法、保底次数和计算精度。</p><p>可指定一件圣遗物先验证效果。完整枚举耗时较长，可随时停止。</p></div>
+<div id="shown" hidden></div><div id="intro"><h2>重塑排名</h2><p>选择角色预设，再打开「计算设置」调整评价方法、保底次数和计算精度。</p><p>计算后可按编号查找，并查看各部位的筛选统计。完整枚举耗时较长，可随时停止。</p></div>
 <p id="weightsOut"></p>
 <div id="output" hidden>
+<section class="theme-card" id="candidateStats" hidden>
+<div id="candidateCounts"></div>
+<p id="candidateReason"></p>
+<details id="candidateBreakdown"><summary>查看各部位筛选明细</summary>
+<p id="candidateStages" class="muted"></p>
+<div class="candidateScroll"><table id="candidateTable"></table></div>
+</details></section>
 <section id="hero" class="theme-card between"></section>
 <section class="theme-card">
 <div class="between"><h2>候选圣遗物</h2>

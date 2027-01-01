@@ -55,6 +55,7 @@ export default {
         setup: "设置",
         theme: "主题设置",
         bestSet: "最佳圣遗物",
+        ranking: "练度排行榜",
     },
     helpPage: {
         exportToolDescription: "查看各种原神圣遗物导出工具，支持多种格式导入莫娜占卜铺。",
@@ -274,6 +275,9 @@ export default {
         newPreset: "新建预设",
         savePreset: "保存预设",
         saveAsPreset: "另存为预设",
+        searchPreset: "搜索预设",
+        noPreset: "暂无预设",
+        noPresetMatched: "没有匹配的预设",
         tfNormal: "普通",
         beta: "该功能为测试版",
         statAnalysis: "词条分析",
