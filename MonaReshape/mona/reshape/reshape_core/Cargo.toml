@@ -1,0 +1,14 @@
+[package]
+name = "reshape_core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+mona = {path="../../mona_core"}
+mona_wasm = {path="../../mona_wasm"}
+serde_json = {version="1",features=["float_roundtrip"]}
+[profile.release]
+opt-level = 3
+
+[dependencies.smallvec]
+version="1"

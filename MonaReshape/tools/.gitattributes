@@ -1,0 +1,9 @@
+recovery/*.pack binary
+recovery/*.zip binary
+recovery/*.xz binary
+*.py text eol=lf
+linker/*.py text eol=lf
+linker/*.cmd text eol=crlf
+*.json text eol=lf
+recovery/*.json text eol=lf
+webview/*.txt -text -whitespace

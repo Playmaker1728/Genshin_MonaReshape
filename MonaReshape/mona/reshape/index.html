@@ -1,0 +1,71 @@
+<main><div class="between"><h1>重塑计算</h1>
+<div class="between"><button id="history" aria-haspopup="dialog" aria-label="历史结果">历史结果</button><button id="inspect" disabled>结果详情</button><button id="storage">存储管理</button></div></div>
+<div class="workspace"><aside id="params">
+<select id="preset" hidden aria-label="预设索引"></select>
+
+<div class="native-actions"><button id="blank">新建预设</button><button id="limits">配装设置</button><button id="effects">圣遗物设置</button></div>
+<div id="editor"></div><small id="draftState"></small>
+<p id="info"></p>
+<div id="reshapeControls" hidden>
+<div class="between"><span>重塑方案 · <strong id="summary"></strong></span><button class="help" data-help="method" aria-label="评价方法说明">?</button></div>
+<div class="actions"><div class="between"><button id="go" class="primary">▶ 开始计算</button><button id="settings">⚙ 计算设置</button></div>
+<small id="sampleHint"></small></div>
+</div>
+</aside>
+<div class="results">
+<section class="theme-card between"><span id="status" role="status">读取本地副本…</span><button id="stop" hidden>停止计算</button></section>
+<div id="shown" hidden></div><div id="intro"><h2>重塑排名</h2><p>选择角色预设，再打开「计算设置」调整评价方法、保底次数和计算精度。</p><p>可指定一件圣遗物先验证效果。完整枚举耗时较长，可随时停止。</p></div>
+<p id="weightsOut"></p>
+<div id="output" hidden>
+<section id="hero" class="theme-card between"></section>
+<section class="theme-card">
+<div class="between"><h2>候选圣遗物</h2>
+<div id="artifactFilters"></div><select id="slot"><option value="">全部部位</option></select><input placeholder="按编号查找" id="search" size="9">
+</div><div class="resultSort"><select id="order"><option value="gain">01 期望净增 · 推荐</option><option value="p">02 提升概率</option><option value="cond">03 成功时净增</option><option value="avg">04 新分均值</option><option value="weight">05 广义加权</option><option value="eff">01 每尘期望净增</option></select><button class="help" data-help="order">?</button>
+<span>λ <input id="lambda" type="number" value="1" min="0" step="0.1" style="width:78px"> <span id="unit">%</span></span></div>
+<p class="muted" id="note"></p><div class="scroll"><table id="table"></table></div>
+</section></div>
+
+<footer id="foot" class="muted"></footer></div></div></main>
+<dialog id="config"><header><h1>计算设置</h1></header><div class="settingsBody">
+<div id="nativeBox">
+<label>计算核心<select id="core"><option value="auto">自动搜索（默认）</option><option value="native">莫娜原生 · 逐次计算</option></select></label>
+<p id="coreHelp"></p>
+<label>评价范围<select id="scope"><option value="team">整体伤害提升</option><option value="self">单件圣遗物自身提升</option></select></label>
+
+<h3>评价方法 <button class="help" data-help="method">?</button></h3>
+<label id="teamBox">配装搜索<select id="mode"><option value="full">全仓重新优化</option><option value="fixed">固定最优配装其余四件</option><option value="pool">候选池快速估算</option></select></label>
+<label id="selfBox">单件策略<select id="method"><option value="delta">单件属性增量评价</option><option value="both">当前配装双向边际收益</option><option value="remove">属性移除与恢复收益</option><option value="manual">手动词条权重</option></select></label>
+<div id="weights" class="duo"></div>
+<h3>重塑分布 <button class="help" data-help="roll">?</button></h3>
+<div class="duo"><label>合计保底<select id="m"><option>4</option><option>3</option><option>2</option></select></label>
+<label>强化幅度<select id="roll"><option>随机四档</option><option>固定平均档</option></select></label></div>
+<h3>计算精度 <button class="help" data-help="accuracy">?</button></h3>
+<div class="duo"><label>概率计算<select id="samples"><option value="0">全部枚举</option><option value="32">预览 · 32 样本</option><option value="64">预览 · 64 样本</option><option value="128">预览 · 128 样本</option><option value="256">预览 · 256 样本</option><option value="512">预览 · 512 样本</option></select></label>
+<label>限定编号<input id="only" min="1" type="number" placeholder="留空计算全部"></label></div>
+<p id="warning"></p></div>
+<h3>计算缓存</h3>
+<label>执行方式<select id="cacheMode"><option value="auto">自动复用 · 历史与表达式模型</option><option value="cold">完整重算 · 跳过历史和模型缓存</option></select></label>
+<p>相同仓库和参数可复用历史结果。自动搜索可复用匹配的表达式模型，仓库变化后重新筛选配装。原生逐次计算跳过缓存。</p>
+<small id="cacheInfo"></small> <button id="manageStorage">存储管理</button>
+<h3>排序指标 <button class="help" data-help="order">?</button></h3><div id="ranking"></div></div>
+<footer class="dialogActions"><button id="cancelSettings">取消</button><button id="doneSettings" class="primary">完成</button></footer>
+</dialog>
+<dialog id="help"><button style="float:right" onclick="this.parentNode.close()">关闭</button><h2 id="topic"></h2><p id="explain"></p></dialog>
+<dialog id="conditions"><div class="between"><h2>结果详情</h2><button onclick="this.closest('dialog').close()">关闭</button></div><div id="facts"></div><button class="primary" id="applyHistory">应用到试算</button> <small>恢复试算配置和排序，不覆盖已保存预设和仓库。</small></dialog>
+<dialog id="dialog"><button style="float:right" onclick="this.parentNode.close()">关闭</button><div id="detail"></div></dialog>
+
+<dialog id="records" aria-label="历史结果">
+<div class="between"><h2>历史结果</h2><button id="closeRecords">关闭</button></div>
+<div class="historyTools"><input id="findRun" type="search" placeholder="搜索角色、预设或时间" aria-label="搜索历史"><select id="runMethod" aria-label="评价策略"></select></div>
+<div class="between"><label><input type="checkbox" id="allRuns">全选筛选结果</label><button id="removeRuns" disabled>删除选中</button></div>
+<div id="recordList"></div>
+<div class="between"><small id="recordStats"></small><span role="status" id="undoArea" hidden><span id="deletedCount"></span> <button id="undoRemove">撤销</button></span></div>
+</dialog>
+<dialog id="storageDialog">
+<div class="between"><h2>存储管理</h2><button id="closeStorage">关闭</button></div>
+<section><h3>历史结果 · 当前账号</h3><p id="historySize"></p><small>按报告内容估算，实际磁盘空间由浏览器管理。删除报告保留增量缓存。</small><button id="manageHistory">管理历史</button></section>
+<section><h3>增量缓存 · 全部账号</h3><p id="memoSize"></p><small>清理后仍可加载历史报告。仓库或计算条件变化时可能需要重新计算。</small><button id="clearMemo">清理增量缓存</button></section>
+<section><h3>旧版停用缓存</h3><p id="legacySize"></p><small>仅旧版程序使用。清理后回退旧版需要重新计算，不影响当前增量缓存。</small><button id="clearLegacy">清理旧版缓存</button></section>
+<small id="storageStatus" role="status"></small>
+</dialog>

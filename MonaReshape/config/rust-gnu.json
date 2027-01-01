@@ -1,0 +1,14 @@
+{
+  "rustc": {
+    "url": "https://static.rust-lang.org/dist/2025-05-15/rustc-1.87.0-x86_64-pc-windows-gnu.tar.xz",
+    "sha256": "54c2e48637a521a4cab4e02da3c079e7a1e4f465c8eeb95063900235c9cffebc"
+  },
+  "rust-std": {
+    "url": "https://static.rust-lang.org/dist/2025-05-15/rust-std-1.87.0-x86_64-pc-windows-gnu.tar.xz",
+    "sha256": "91d2e98d86457477783838032e8c1cdeca74f904e8daf06bd387e78d4d9080fe"
+  },
+  "cargo": {
+    "url": "https://static.rust-lang.org/dist/2025-05-15/cargo-1.87.0-x86_64-pc-windows-gnu.tar.xz",
+    "sha256": "a21d1a25f1ce722cb8333d4cd2e04f6d6f9dcdbd54f7cf224ff14385dcccaa94"
+  }
+}

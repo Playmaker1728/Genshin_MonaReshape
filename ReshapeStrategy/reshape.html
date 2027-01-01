@@ -1,0 +1,234 @@
+﻿<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>启圣之尘 · 重塑决策台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#1b3838;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1500px;margin:auto;padding:36px 20px}header{display:flex;align-items:center;justify-content:space-between}small,.muted,label{color:#586e6c;font-size:13px}h1,h2,p{margin:0 0 12px}h1{font: bold 32px/1.5 serif}h2{font-size:17px}button,input,select{font:inherit;color:inherit;border:1px solid #ccd7d2;border-radius:8px;padding:8px;background:white;min-width:0;width:100%}button{cursor:pointer;width:auto;padding:7px 14px}button:hover{background:#daf1e6}article{display:grid;grid-template-columns:315px 1fr;gap:18px;margin-top:18px}section,details{background:white;padding:21px;border:1px solid #e1e4de;border-radius:16px;margin-bottom:16px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}label{display:block;margin-bottom:9px}label input,label select{font-size:15px;margin-top:4px}.hero{background:radial-gradient(circle at top right,#36665f,#103835 75%);color:white}.hero small{color:#c0dfd6}.hero h2{font-size:25px;color:#ffe0a2;overflow-wrap:anywhere}.metrics{display:flex;gap:10px;flex-wrap:wrap}.metrics div{flex:1;min-width:110px}.metrics b{display:block;font-size:23px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px}th,td{padding:10px 8px;border-bottom:1px solid #edf0ec}th{font-weight:500;color:#607673;font-size:13px}td:first-child,th:first-child{text-align:left}.best{background:#e5f4eb;color:#09604e;font-weight:bold}i{display:block;height:4px;background:#28957e;border-radius:5px}summary{cursor:pointer;font-weight:bold}details p{margin-top:12px}a{color:#086855}aside,div{min-width:0}@media(max-width:820px){article{display:block}main{padding:18px 12px}section{padding:16px}h1{font-size:25px}}
+
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.metrics div{min-width:0}.metrics b{font-size:clamp(16px,1.8vw,22px);overflow-wrap:anywhere}
+.metrics div:first-child b{color:#ffe0a2}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.guide div{background:#f5f7f4;border-radius:12px;padding:16px}
+.guide b{display:block;margin-bottom:6px}.guide p{margin:6px 0 0;color:#48615c;font-size:14px}
+.guide span{display:block;color:#09604e}
+@media(max-width:600px){.guide{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}}
+
+table{white-space:normal;table-layout:fixed;overflow-wrap:anywhere}
+.ranking th:first-child{width:22%}
+th,td{padding:10px 5px}
+th button{background:transparent;border:0;padding:7px 1px;text-align:right;width:100%;color:#276961;line-height:1.5}
+th[aria-sort] button{font-weight:700;background:#e5f4eb}
+@media(max-width:1190px){
+article{display:block}aside section{display:grid;grid-template-columns:1fr 1fr;gap:5px 20px;align-items:start}
+aside h2,aside p,aside small{grid-column:1/-1}#fields{grid-column:1;grid-row:5/7}
+}
+@media(max-width:920px){th,td{padding:8px 3px;font-size:13px}}
+@media(max-width:760px){
+aside section{display:block}
+.ranking table,.ranking thead,.ranking tbody{display:block}
+.ranking tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #cbdcd7;padding:7px 0}
+.ranking th:first-child{display:none}
+.ranking th,.ranking td{border:0;text-align:center;padding:4px}
+.ranking button{text-align:center;background:#f2f6f5;font-size:12px}
+.ranking th[aria-sort] button{background:#c5e9d8}
+.ranking td:first-child{grid-column:1/-1;text-align:left;font-weight:bold}
+.ranking td[data-label]:before{content:attr(data-label);display:block;font-size:11px;color:#586e6c;font-weight:400}
+}
+#weighting{grid-column:1/-1;background:#edf5ef;padding:13px;border-radius:12px;margin:10px 0}
+#weighting label{display:flex;justify-content:space-between;gap:6px;color:#164e41;font-weight:bold}
+#lambda{accent-color:#14755d;cursor:pointer;padding:0;margin:4px 0}
+#weighting nav{display:flex;justify-content:space-between;gap:4px;margin:4px 0}
+#weighting button{font-size:13px;padding:4px 8px}
+#weighting button[aria-pressed=true]{background:#14664f;color:white}
+#weighting small{display:block;line-height:1.5;margin-top:8px}
+.guide .weighted{grid-column:1/-1;background:#e9f4ed}
+</style>
+<main><header><div><small>原神　/　启圣之尘</small><h1>圣遗物重塑决策台</h1></div><button id="reset">还原示例</button></header>
+<div class="muted">只保留更好的结果。比较全部 6 种组合，按你的目标选择保底词条。</div>
+<article><aside><section><h2>01　当前圣遗物</h2>
+<label>部位与消耗<select id="cost"><option value="2">沙 / 杯 / 冠 · 2 尘</option><option value="1">花 / 羽 · 1 尘</option></select></label>
+<div class="row"><label>初始副词条<select id="n"><option value="5">4 条 · 5 跳</option><option value="4">3 条 · 4 跳</option></select></label><label>本次合计保底<select id="m"><option>2</option><option>3</option><option>4</option></select></label></div>
+<h2>02　每跳价值</h2><div class="row"><small>副词条名称</small><small>权重</small></div><div id="fields"></div>
+<label>强化幅度<select id="mode"><option value="0">固定每跳 = 权重</option><option value="1">考虑每次强化时的随机幅度</option></select><small id="rollHint" style="display:block;margin-top:6px"></small></label>
+<label>原强化得分 S<input id="score" type="number" min="0" step="any" value="4.1"></label>
+<p class="muted" id="scoreHint"></p>
+<div id="weighting">
+<label for="lambda">广义加权策略系数 λ<output id="readout"></output></label>
+<input id="lambda" type="range" min="0" max="200" step="1" value="100">
+<nav><button data-pos="0">λ = 0</button><button data-pos="100">λ = S</button><button data-pos="200">λ → ∞</button></nav>
+<small id="explain"></small><small>拖动或点选即按广义加权得分排序。λ 与原分同单位，只影响偏好评分。</small>
+</div>
+</section></aside>
+<div><div id="out" aria-live="polite"></div></div></article>
+<section><h2>五种策略与六个排序指标</h2>
+<p>各项指标按锁定组合分别计算。g 表示重塑后的得分，S 表示原得分，D 表示本次重塑的消耗道具数量。E 表示数学期望（按概率加权的平均值），P 表示概率。实际提升量 T = max(g − S, 0)。重塑后的得分等于或低于原得分时，视为无提升。</p>
+<div class="guide">
+<div><b>01　有提升时的期望净收益最大</b>
+<span>期望净增 J₁ = E[T]</span><span>保留后期望分 = E[max(g, S)] = S + J₁</span>
+<p>把未提升的结果记为零，平均计算每次提升。同一件的原分 S 固定，两个指标排名相同。顶部另列每尘期望净增 J₁ / D，供比较资源效率。</p></div>
+<div><b>02　最大化提升的概率</b><span>严格提升概率 J₂ = P(g &gt; S)</span>
+<p>只关心是否提升，不关心提升幅度。把所有高于原分的结果概率相加。提升 0.1 分和提升 1 分都算一次成功，平分不算。</p></div>
+<div><b>03　只看成功时提升的幅度</b><span>提升时平均净增 J₃ = E[g − S | g &gt; S] = J₁ / J₂</span>
+<p>只对成功提升的结果计算平均净增。若你追求大幅提升，即使成功概率较低也愿意尝试，可选此策略。J₂ 为零时无定义，显示“—”并排在最后。若全部无定义，则没有首选组合。</p></div>
+<div><b>04　期望得分最大</b><span>新结果均分 J₄ = E[g]</span>
+<p>只有无论高低都接受新结果时，J₄ 才直接衡量最终平均得分。实际重塑通常会舍弃低分、保留原件，J₄ 却仍让低分拉低均值。因此它适合做对照，实际选词条时参考价值有限。</p></div>
+<div class="weighted"><b>05　广义加权策略</b><span>广义加权得分 J₅(λ) = J₁ + λJ₂ = E[(g − S + λ) · 𝟙(g &gt; S)]</span>
+<p>λ ≥ 0 表示成功一次的额外价值，即每次重塑得分超过原分时，你愿意在实际净增之外再给多少分。只要高于原分就加一次，提升大小不影响这份额外价值。平分或变差记零。比如 λ = 2 时，提升 0.1 分计 2.1 分，提升 1 分计 3 分。额外分只用于排序，不会增加圣遗物的真实得分。</p>
+<p>λ = 0 时按策略 01 选。λ = S 时只对严格提升的结果计完整新分。λ → ∞ 时优先按策略 02 选，成功概率相同时选期望净增更高的组合。</p></div>
+</div><p style="margin:16px 0 0">例如，甲有 20% 的机会提升 1 分，乙有 50% 的机会提升 0.3 分，其余情况都不提升。按成功概率选乙，按成功时的提升幅度选甲。默认按期望净增选甲，因为 0.20 分高于 0.15 分。加权后甲得 0.20 + 0.2λ，乙得 0.15 + 0.5λ。λ = 1/6 时打平，再增大 λ 就选乙。</p></section>
+<details open><summary>五种策略的指标 J₁、J₂、J₃、J₄、J₅ 之间的数学关系</summary>
+<p><b>J₁ = J₂ × J₃，J₃ = J₁ / J₂（J₂ &gt; 0）</b></p>
+<p>按是否提升分组。成功组的平均净增为 J₃，概率为 J₂。其余结果保留原件，净增为 0。因此全部尝试的平均净增 J₁ = J₂ × J₃ + (1 − J₂) × 0。若 J₂ = 0，则 J₁ = 0，J₃ 无定义。</p>
+<p><b>J₄ = S + J₁ − L，其中 L = E[max(S − g, 0)]</b></p>
+<p>L 是若必须接受新结果时，每次尝试平均会损失的分数（只累计低于原分的差额）。因为 g = S + max(g − S, 0) − max(S − g, 0)，取期望即可得到上式。保留后期望分为 S + J₁ = J₄ + L。只知道 J₁、J₂、J₃ 还不能确定 J₄。</p>
+<p><b>J₅(λ) = J₁ + λJ₂。若 J₂ &gt; 0，则 J₅(λ) = J₂(J₃ + λ)。</b></p>
+<p>λ = 0 时，J₅(0) = J₁。λ = S 时，J₅(S) = E[g · 𝟙(g &gt; S)]。𝟙 表示条件成立取 1，否则取 0。原版默认指标在阈值为 S 时还计入平分，因此比 J₅(S) 多 S × P(g = S)。</p>
+<p>λ → ∞ 时，J₅(λ) / λ = J₂ + J₁ / λ → J₂。收敛的是归一化得分。右端点直接显示成功概率，按概率、净增依次比较，不用极大数代替无穷。</p>
+<p>以默认示例的①③为例，J₂ ≈ 36.914%，J₃ ≈ 0.60450 分，两者相乘得到 J₁ ≈ 0.22314 分。原分为 4.1，新结果均分 J₄ ≈ 3.92969 分，择优保留后平均为 4.32314 分。</p></details>
+<details><summary>算法、使用范围与规则来源</summary>
+<p><b>推荐的默认策略为策略 01（期望净增最大化）。</b>重塑后只保留更好的结果，因此最终保留的期望分为 S + J₁。同一件圣遗物的原分和道具消耗固定，选择 J₁ 最大的组合，也就让最终保留的平均得分和每个道具带来的平均提升最高。</p>
+<p>只要有提升机会，J₁ = J₂ × J₃，即提升概率乘以成功时的平均提升幅度。未提升的尝试按零计入。若你愿意为成功一次额外赋予价值，可改用策略 05。点击“期望净增”表头即可回到策略 01，无需重置输入。</p>
+<p>满级五星圣遗物选两条，保底按两条合计，允许全落在其中一条。按游戏界面选择当前保底档。初始三条时，补第四条不计强化。</p>
+<p>模型假设每跳独立等概率，保底不足时补足。令 X=max(m,B)，B 服从二项分布 Bin(n,½)。给定 X=x，选中组内第一条命中次数服从 Bin(x,½)，另一组第一条服从 Bin(n−x,½)，独立。逐个结果算总分 T，再按概率加权 max(T−S,0)。同分保留原件。进阶模式假设重抽每跳幅度，四档独立等概率。未找到官方重塑档位概率表。下表采用社区整理值，以每行四档算术平均为 1 有效词条。百分比属性按百分点列出。</p><div id="tierTable"></div><p><a href="https://www.icy-veins.com/genshin-impact/artifacts/15041">五星副词条数值表</a> · <a href="https://gamewith.jp/genshin/article/show/501913">重塑说明</a>。自定义名称未匹配时，以 14、16、18、20 除以 17 近似四档倍率。</p>
+<p>每尘收益 = 单次期望净增 ÷ 消耗。跨件比较需使用统一分值尺度，未计后续保底进度价值。此处优化单次选择，不处理多件连续重塑或暴击率溢出等非线性收益。</p>
+<a href="https://www.hoyolab.com/article/39410236">HoYoLAB 社区指南</a> · <a href="https://www.icy-veins.com/genshin-impact/artifact-rerolling">Icy Veins 规则说明</a></details></main>
+<script>
+const $=id=>document.getElementById(id)
+const C=[[1],[1,1],[1,2,1],[1,3,3,1],[1,4,6,4,1],[1,5,10,10,5,1]]
+const stats=[
+ ['暴击率%',272,311,350,389],['暴击伤害%',544,622,699,777],
+ ['攻击力%',408,466,525,583],['攻击力',1362,1556,1751,1945],
+ ['生命值%',408,466,525,583],['生命值',20913,23900,26888,29875],
+ ['防御力%',510,583,656,729],['防御力',1620,1852,2083,2315],
+ ['元素精通',1632,1865,2098,2331],['元素充能效率%',453,518,583,648]]
+const groups=['暴击率 暴击 暴率 CR','暴击伤害 暴伤 爆伤 CD','攻击力% 攻击% 大攻击 百分比攻击力','攻击力 攻击 小攻击 固定攻击力','生命值% 生命% 大生命 百分比生命值','生命值 生命 小生命 固定生命值','防御力% 防御% 大防御 百分比防御力','防御力 防御 小防御 固定防御力','元素精通 精通 EM','元素充能效率 充能效率 充能 ER']
+function statIndex(name){
+ const n=name.trim().replaceAll('％','%').toUpperCase()
+ return groups.findIndex((g,i)=>stats[i][0]===n||g.split(' ').includes(n))
+}
+$('tierTable').innerHTML='<table><tr><th>副词条</th><th>一档</th><th>二档</th><th>三档</th><th>四档</th><th>平均</th></tr>'+stats.map(([name,...v])=>'<tr><td>'+name+'</td>'+v.map(x=>'<td>'+x/100+'</td>').join('')+'<td>'+v.reduce((a,b)=>a+b)/400+'</td></tr>').join('')+'</table>'
+function rollScores(weight,index){
+ const v=stats[index]?.slice(1)||[7,8,9,10],sum=v.reduce((a,b)=>a+b)
+ // 累计舍入，保证四档平均值恰好等于输入权重
+ let total=0,prev=0
+ return v.map(x=>{total+=x;const next=Math.round(weight*4*total/sum),delta=next-prev;prev=next;return delta*10})
+}
+function solve(n,m,w,s,tiers,indices=[]){
+ const rolls=w.map((v,i)=>tiers?rollScores(v,indices[i]):[10*v])
+ let rows=[]
+ for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){
+ let [c,d]=[0,1,2,3].filter(i=>i!==a&&i!==b)
+ let dist=new Map([[0,1]]),gain=0,p=0,avg=0
+ // 以整数分值累积，避免同分误判
+ function step(map,i,j){
+ let next=new Map()
+ for(let [t,q] of map)for(let k of [i,j])for(const points of rolls[k]){
+ let u=t+points
+ next.set(u,(next.get(u)||0)+q/(tiers?8:2))
+ }
+ return next
+ }
+ for(let x=0;x<=n;x++){
+ if(x>=m){
+ let f=dist,px=(x===m?C[n].slice(0,m+1).reduce((u,v)=>u+v):C[n][x])/2**n
+ for(let h=x;h<n;h++)f=step(f,c,d)
+ for(let [t,q] of f){
+ avg+=t*q*px
+ if(t>s){gain+=(t-s)*q*px;p+=q*px}
+ }
+ }
+ if(x<n)dist=step(dist,a,b)
+ }
+ rows.push({a,b,gain,p,avg})
+ }
+ return rows.sort((u,v)=>v.gain-u.gain||v.p-u.p)
+}
+const scale=1e6,fmt=x=>Number((x/scale).toPrecision(6)).toString(),pct=x=>Number((100*x).toPrecision(5))+'%'
+const labels={gain:'期望净增',p:'严格提升概率',cond:'提升时平均净增',avg:'新结果均分',final:'保留后期望分',weighted:'广义加权得分'}
+const strategyIndex={gain:0,final:0,weighted:4,p:1,cond:2,avg:3}
+const strategyTitles=Array.from(document.querySelectorAll('.guide > div > b'),el=>el.textContent)
+function rank(rows,key,lambda){
+ // 原分、消耗对同一件固定，直接用净增比较可避免舍入造成的假并列。
+ const value=r=>key==='weighted'?(lambda===Infinity?r.p:r.gain+lambda*r.p):key==='cond'?(r.p?r.gain/r.p:null):key==='avg'?r.avg:key==='p'?r.p:r.gain
+ for(const r of rows)r.value=value(r)
+ rows.sort((a,b)=>(b.value??-1)-(a.value??-1)||b.gain-a.gain||b.p-a.p)
+ for(const r of rows)r.best=r.value!==null&&r.value===rows[0].value&&(key!=='weighted'||lambda!==Infinity||r.gain===rows[0].gain)
+ return rows
+}
+let key='gain',followS=true
+function render(){
+ const tiers=+$('mode').value
+ const indices=[0,1,2,3].map(i=>statIndex($('name'+i).value))
+ $('rollHint').textContent=tiers?'进阶选项。权重代表平均一跳。假设重塑时每跳重新抽档，各档概率均为 25%（未经官方确认）。暴击率以 3.305% 为一条。当前匹配：'+indices.map(i=>stats[i]?.[0]||'通用近似').join('、')+'。':'每次命中都加完整权重。只知道强化次数时，建议选此项。'
+ $('scoreHint').textContent=tiers?'原分只计强化增量。各条按“增量 ÷ 四档均值 × 权重”求和。例如暴击率增加 2.72 个百分点、权重为 1，计约 0.823 条。档位表见下方算法说明。':'只计强化增加的分数，不含基础值。将各条原强化次数乘对应权重再求和。无需归一化。'
+ let n=+$('n').value,m=+$('m').value,inputs=[0,1,2,3].map(i=>$('w'+i)).concat($('score'))
+ if(inputs.some(e=>!/^\d*\.?\d{0,5}$/.test(e.value)||!e.value||+e.value>10000)){
+ $('out').innerHTML='<section>请输入 0 至 10000 的数，最多五位小数。</section>';return}
+ let w=inputs.slice(0,4).map(e=>Math.round(+e.value*1e5)),s=Math.round(+inputs[4].value*scale)
+ let names=w.map((_,i)=>'①②③④'[i]+$('name'+i).value.replaceAll('&','&amp;').replaceAll('<','&lt;'))
+ let pair=r=>names[r.a]+' + '+names[r.b]
+ if(followS)$('lambda').value=s?100:0
+ const pos=+$('lambda').value
+ const lambda=pos===200?Infinity:Math.round((s||scale)*pos/(200-pos))
+ const limit=lambda===Infinity
+ const text=limit?'λ → ∞':'λ = '+(lambda===s?'S = ':'')+lambda/scale
+ $('readout').textContent=text
+ $('lambda').setAttribute('aria-valuetext',text)
+ for(const b of $('weighting').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.pos===100?lambda===s:+b.dataset.pos===pos)
+ $('explain').textContent=limit?'极限模式：先比提升概率，再比期望净增。':lambda===s?'λ = S：成功时计完整新分，平分不计。'+(s===0?'此时也等同于期望净增。':''):lambda===0?'与期望净增排序相同。':'成功时额外计 '+lambda/scale+' 分，未提升记零。'
+ labels.weighted=limit?'加权极限（概率）':'广义加权得分'
+ let cost=+$('cost').value
+ let all=[2,3,4].map(g=>rank(solve(n,g,w,s,tiers,indices),key,lambda)),rows=all[m-2],top=rows[0]
+ const show=(r,k)=>({gain:fmt(r.gain),avg:fmt(r.avg),p:pct(r.p),cond:r.p?fmt(r.gain/r.p):'—',final:fmt(s+r.gain),weighted:limit?pct(r.p):fmt(r.gain+lambda*r.p)})[k]
+ const keys=[key,...Object.keys(labels).filter(k=>k!==key)]
+ const summary=list=>{
+   let r=list[0],count=list.filter(x=>x.best).length
+   if(!count)return '无可比较的提升结果'
+   return pair(r)+(count>1?'（'+count+' 组并列）':'')
+ }
+ const columns=Object.keys(labels),mini=keys.slice(0,2)
+ const table=(heads,body,sort=false)=>'<div class="scroll'+(sort?' ranking':'')+'"><table><thead><tr>'+heads.map((h,i)=>{
+   if(!sort||!i)return '<th>'+h+'</th>'
+   const k=columns[i-1],active=k===key
+   return '<th scope="col"'+(active?' aria-sort="descending"':'')+'><button data-key="'+k+'">'+h+(active?' ↓':'')+'</button></th>'
+ }).join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>'
+ const line=(cells,active)=>'<tr class="'+(active?'best':'')+'">'+cells.map((v,i)=>'<td'+(i&&cells.length===7?' data-label="'+labels[columns[i-1]]+'"':'')+'>'+v+'</td>').join('')+'</tr>'
+ const bar=r=>key==='final'?s+r.gain:r.value
+ const warning=!rows.some(r=>r.p)?'所有组合均无法提升，建议保留原件。':!top.p?'该组合无法提升原件。若希望替换原件，请切换至期望净增。':''
+ $('out').innerHTML='<section class="hero"><small>保底 '+m+' 次　/　按'+labels[key]+'排名</small><h2>'+summary(rows)+'</h2>'+
+ (warning?'<p>'+warning+'</p>':'')+
+ (top.best?'<div class="metrics">'+keys.map(k=>'<div><small>'+labels[k]+'</small><b>'+show(top,k)+'</b></div>').join('')+'</div><small>每尘期望净增 '+fmt(top.gain/cost)+'　·　'+text+'</small>':'')+'</section>'+
+ '<section><h2>六种选法 · 点击指标表头降序排列</h2>'+
+ table(['锁定组合',...columns.map(k=>labels[k])],rows.map(r=>line([pair(r),...columns.map(k=>show(r,k)+(k===key&&r.value!==null&&bar(top)>0?'<i style="width:'+100*bar(r)/bar(top)+'%"></i>':''))],r.best)).join(''),true)+
+ '<small>绿色标出所选指标的全部第一名。并列时依次按期望净增、严格提升概率展示。短条表示所选指标相对最高值的比例。</small>'+
+ '<small style="display:block;margin-top:4px;color:#09604e">当前策略 ' +strategyTitles[strategyIndex[key]]+(key==='weighted'?'　'+text:'')+'</small></section>'+
+ '<section><h2>不同保底下的首选 · '+labels[key]+'</h2>'+
+ table(['合计保底','排名第一',...mini.map(k=>labels[k])],all.map((list,i)=>line([i+2+' 次',summary(list),...mini.map(k=>list[0].best?show(list[0],k):'—')],i+2===m)).join(''))+'</section>'
+}
+function init(){
+ key='gain';followS=true
+ $('fields').innerHTML=['暴击率','暴击伤害','攻击力%','元素精通'].map((v,i)=>`<div class="row"><input aria-label="词条${i+1}" maxlength="12" id="name${i}" value="${v}"><input type="number" min="0" step="any" aria-label="权重${i+1}" id="w${i}" value="${[1.2,1,.6,.3][i]}"></div>`).join('')
+ for(let id of ['cost','mode','n','m'])$(id).selectedIndex=0
+ $('lambda').value=100; $('score').value=4.1;render()
+}
+$('out').onclick=e=>{
+ const btn=e.target.closest('button[data-key]')
+ if(!btn)return
+ key=btn.dataset.key
+ render()
+ $('out').querySelector('button[data-key="'+key+'"]').focus({preventScroll:true})
+}
+$('reset').onclick=init
+$('weighting').onclick=e=>{
+ const btn=e.target.closest('button[data-pos]')
+ if(!btn)return
+ followS=btn.dataset.pos==='100'
+ $('lambda').value=btn.dataset.pos
+ key='weighted';render()
+}
+document.querySelector('aside').oninput=e=>{
+ if(e.target.id==='lambda'){followS=false;key='weighted'}
+ render()
+}
+init()
+</script></html>

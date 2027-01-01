@@ -1,0 +1,20 @@
+{
+  "mona_account_artifacts_1": {
+    "flower": [],
+    "feather": [],
+    "sand": [],
+    "cup": [],
+    "head": []
+  },
+  "mona_account_kumi_1": [],
+  "mona_account_presets_1": {},
+  "mona_accounts": {
+    "currentAccountId": 1,
+    "allAccounts": [
+      {
+        "id": 1,
+        "name": "默认账号"
+      }
+    ]
+  }
+}

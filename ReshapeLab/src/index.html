@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="session" content="SESSION_KEY">
+<title>启圣 · 圣遗物仓库</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#193934;font:14px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{width:min(1560px,97%);margin:18px auto}header,.flex,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{background:#113e39;color:white;padding:18px 24px;border-radius:16px}h1,h2,h3,p{margin:0}h1{font-size:23px;letter-spacing:2px}h2{font-size:18px}h3{font-size:15px}header small{color:#b9d8ca}.push{margin-left:auto}button,input,select{font:inherit;border:1px solid #d6e0dc;border-radius:7px;padding:6px 10px;background:white;color:#193934;min-width:0;max-width:100%}button,summary{cursor:pointer}button:hover,button:focus-visible{background:#dbefe6}button:disabled{opacity:.45;cursor:default}.on,.primary{background:#176550;color:white;border-color:#176550}.on:hover,.primary:hover{background:#205046}header .primary{background:#f6d697;color:#163d34}.panel,dialog{background:#fff;border-radius:14px;border:1px solid #dce5df;padding:16px;margin-top:12px}small,label,summary,.note{color:#576f68;font-size:13px}label{display:flex;flex-direction:column;gap:4px}label>*{font-size:14px}.config{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.config label{flex:1 0 116px}.config label:first-child{flex:1.4 0 175px}.config label:nth-child(2){flex:1.6 0 205px}input[type=number]{width:100%}details{margin-top:10px}summary{font-weight:600}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px;margin:10px 0}.note{margin-top:10px}.warn{color:#985714}.danger{color:#ac352e}.table{overflow:auto;max-height:65vh;margin-top:12px}table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}td,th{text-align:right;padding:10px 6px;border-bottom:1px solid #e7eeea;white-space:nowrap}th{background:#edf3ef;position:sticky;top:0;z-index:1}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}td button,th button{font-size:13px;padding:4px 7px}th button{background:transparent;border:0}td small{display:block;font-size:12px}tr:hover td{background:#f5f9f6}.accent{color:#09705b;font-weight:bold;background:#e6f5ec}.name{white-space:normal;overflow-wrap:anywhere;min-width:130px;max-width:220px}.subs{white-space:normal;text-align:left;width:225px}.subs span{display:inline-block;min-width:48%;margin-right:2%}nav{margin:0 0 12px}dialog{margin:auto;width:min(780px,96vw);max-height:92vh;color:inherit}dialog::backdrop{background:#09292180}.editrow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;margin:8px 0}dialog p{margin:10px 0}.tag{background:#f6efe0;padding:2px 7px;border-radius:5px;color:#855819;font-size:12px}#state{font-size:12px}#info{padding:10px 0}#search{width:170px}#account{max-width:200px}.loading{opacity:.55;pointer-events:none}[hidden]{display:none!important}
+</style>
+<main>
+<header><div><h1>启圣 · 圣遗物仓库</h1><small id="counts"></small></div><span class="push" id="state">读取中</span><select id="account" aria-label="当前账号"></select><button id="create">＋ 账号</button><button id="rename">改名</button><button id="add">添加圣遗物</button><button class="primary" id="import">导入 Mona</button><input hidden type="file" accept=".json" id="file"></header>
+<section class="panel">
+<div class="config">
+<label>比较基准<select id="mode"><option value="own">圣遗物自身</option><option value="best">现有同类最优</option><option value="target">自定义目标</option></select></label>
+<label>策略 · 同时决定保底组合与跨件排名<select id="strategy"></select></label>
+<label>合计保底<select id="m"><option>2</option><option>3</option><option>4</option></select></label>
+<label>强化幅度<select id="random"><option value="0">固定平均一跳</option><option value="1">进阶 · 随机四档</option></select></label>
+<label id="groupBox">比较范围<select id="same"><option value="1">同套装同主词条</option><option value="0">跨套装同主词条</option></select></label>
+<label id="HBox">目标总分 H<input id="H" type="number" min="0" step="any"></label>
+<label id="LBox">成功奖励 λ<input id="L" type="number" min="0" step="any"></label>
+</div>
+<p id="hint" class="note"></p>
+<details open><summary>副词条权重 · 每平均一跳的价值</summary><div class="grid" id="weights"></div><div class="flex"><button id="apply" class="primary">应用权重</button><button id="default">恢复示例权重</button><small id="pending">按账号独立保存。例示权重不代表所有角色。</small></div></details>
+<details><summary>评分、策略与反推限制</summary>
+<p>当前总分仅计四条副属性，包含初始值。固定模式按总出现次数 × 权重计分，进阶模式按实际值 ÷ 四档均值 × 权重计分。阈值 R 由比较基准决定。新总分 G = 原基础分 + 新强化分。每件先比较六种保底组合，再用最优组合的指标在该部位排序。</p>
+<p>01 推荐 · E[max(G−R,0)]。02 严格超过 R 的概率 p。03 成功时平均超额 = 01 / p，p 为 0 时无定义。04 E[G]，含低分且忽略基准。05 加权分 = 01 + λp。目标模式下，超过目标不代表超过原件。各组主属性的价值没有计入，建议先筛选适用主词条。</p>
+<p>Mona 没有强化记录。按显示精度反推 8 或 9 次出现，假设初始三、四条等先验，原强化独立均匀。估算结果按候选历史概率加权，实际历史可能不同。进阶模式另假设强化幅度重抽且四档等概率。点详情可查看或校正。锁定仅保护本地记录，不同步游戏。</p></details></section>
+<section class="panel"><nav id="tabs"></nav>
+<div class="flex"><select id="view"><option value="rank">满级五星优先级</option><option value="all">全部库存</option></select><select id="set"></select><select id="main"></select><select id="lock"><option value="">全部状态</option><option value="yes">仅锁定</option><option value="no">仅未锁</option></select><input id="search" placeholder="搜索编号、词条、角色"><button id="clear">清空筛选</button><small class="push" id="info"></small></div>
+<div class="table" id="results"></div><p class="note">筛选只改变显示范围。最优基准使用账号内所有可评分的满级五星，包括锁定件。四星和未满级物品可在全部库存中管理。</p></section>
+<dialog id="modal"></dialog>
+</main><script src="core.js"></script><script src="model.js"></script><script src="app.js"></script></html>

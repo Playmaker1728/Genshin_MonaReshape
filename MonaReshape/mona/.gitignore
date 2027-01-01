@@ -1,0 +1,37 @@
+.DS_Store
+node_modules
+/dist
+
+# local env files
+.env.local
+.env.*.local
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor directories and files
+.idea
+.vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+dist.tar.gz
+inspect.js
+src-tauri/binaries/yas_artifact.exe
+src-tauri/binaries/irminsul.exe
+
+# Local reshape builds and validation artifacts.
+/reshape/**/target/
+/reshape/**/cache/
+/reshape/**/reports/
+/reshape/**/*.sqlite*
+/reshape/**/*.log
+/reshape/**/__pycache__/
+/reshape/test-*
+/reshape/bench-*
