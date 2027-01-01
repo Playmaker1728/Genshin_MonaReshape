@@ -23,7 +23,11 @@ python -B MonaReshape/scripts/build-source.py --check-env
 python -B MonaReshape/scripts/build-source.py
 ```
 
-打开日志中 Desktop 指向的 MonaReshape.exe。每次构建都会在 MonaReshape/build 下生成独立目录，程序使用该目录内的 data/。不要只复制桌面 EXE。原生 Tauri 是单独的上游开发目标。
+打开日志中 Desktop 指向的 MonaReshape.exe。新构建会在 MonaReshape/build 下生成独立目录，程序使用该目录内的 data/。不要只复制桌面 EXE。原生 Tauri 是单独的上游开发目标。
+
+下载失败时按日志给出的地址、文件名和 SHA-256 手动补齐依赖。保留原输出目录，复制日志末尾的 `--resume` 命令续编。直接重复默认命令会另建目录。详见[下载与续编](MonaReshape/BUILD.md#下载与续编)。
+
+若不需要保留中间文件，可在构建时追加 `--clean-after-build`，或对已完成的构建单独使用 `--clean "输出目录"`。清理后保留桌面程序及用户数据，原目录不能继续编译。详见[清理说明](MonaReshape/BUILD.md#清理中间编译文件)。
 
 ## 可选交付
 

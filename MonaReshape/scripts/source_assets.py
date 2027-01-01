@@ -5,6 +5,9 @@ from pathlib import Path
 import shutil
 import subprocess
 import re
+import tempfile
+from http.client import HTTPException
+from urllib.request import HTTPRedirectHandler, build_opener
 from zipfile import ZipFile
 
 
@@ -12,17 +15,37 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
+class HTTPSRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.lower().startswith('https://'):
+            raise ValueError('拒绝非 HTTPS 重定向')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def fetch(cache, name, url, sha):
     path = cache / name
-    if not path.exists():
-        temp = path.with_suffix('.part')
-        subprocess.run(['curl.exe', '-fsSL', '--retry', '2', '--proto', '=https',
-                        '--max-time', '360', '-o', temp, url], check=True)
-        if sha256(temp.read_bytes()).hexdigest() != sha:
-            raise ValueError('Downloaded file differs: ' + name)
-        temp.replace(path)
-    if sha256(path.read_bytes()).hexdigest() != sha:
-        raise ValueError('Corrupt cache: ' + str(path))
+    print('检查下载包', name, flush=True)
+    try:
+        if not path.exists():
+            with tempfile.TemporaryDirectory(dir=cache) as folder:
+                temp = Path(folder) / name
+                try:
+                    subprocess.run(['curl.exe', '-fsSL', '--retry', '2', '--proto', '=https',
+                                    '--max-time', '360', '-o', temp, url], check=True)
+                except subprocess.CalledProcessError:
+                    print('curl 下载失败，改用 Python HTTPS 重试，保留证书与摘要校验。', flush=True)
+                    with build_opener(HTTPSRedirect()).open(url, timeout=60) as response, temp.open('wb') as f:
+                        shutil.copyfileobj(response, f)
+                if digest(temp) != sha:
+                    raise ValueError('下载内容的 SHA-256 不匹配')
+                temp.replace(path)
+        if digest(path) != sha:
+            raise ValueError('缓存文件的 SHA-256 不匹配')
+    except (OSError, ValueError, HTTPException) as exc:
+        raise SystemExit(f'下载或校验失败：{exc}\n请用浏览器手动下载 {url}\n'
+                         f'不解压，按以下完整路径保存，替换损坏的缓存文件：\n{path}\n'
+                         f'Get-FileHash -Algorithm SHA256 -LiteralPath "{path}"\n'
+                         f'应为 {sha}\n核对后重试。') from None
     return path
 
 
